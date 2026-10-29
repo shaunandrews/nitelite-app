@@ -212,6 +212,11 @@ dialog li::marker { font-weight: 700; }
 dialog p { color: var(--muted); font-size: 0.9375rem; margin: 1rem 0 0; }
 dialog form { margin-top: 1.25rem; text-align: right; }
 dialog form button { padding: 0.45rem 1rem; border: 1px solid var(--ink); border-radius: 999px; background: none; cursor: pointer; font-weight: 500; }
+/* The film */
+dialog.film { width: min(36rem, calc(100% - 2rem), calc(100vh - 6rem)); padding: 0; border: 0; background: #000; overflow: hidden; }
+dialog.film video { display: block; width: 100%; aspect-ratio: 1; background: #000; }
+dialog.film form { position: absolute; top: 0.75rem; right: 0.75rem; margin: 0; }
+dialog.film form button { border-color: #f4f4f1; color: #f4f4f1; background: rgba(0, 0, 0, 0.5); }
 kbd { font: 500 0.85em var(--body); padding: 0.05em 0.4em; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; }
 
 /* The cut that masks the page, exactly like the app's overlay */
@@ -376,7 +381,7 @@ kbd { font: 500 0.85em var(--body); padding: 0.05em 0.4em; border: 1px solid var
 </main>
 
 <footer class="rail">
-  <span>Free and open source · macOS 13 or later · <button class="linkish" type="button" id="how">How to install</button></span>
+  <span>Free and open source · macOS 13 or later · <button class="linkish" type="button" id="how">How to install</button> · <button class="linkish" type="button" id="watch">Watch the film</button></span>
   <span><a href="https://github.com/shaunandrews/nitelite-app">Source on GitHub</a> · Made by <a href="https://shaunandrews.com">Shaun Andrews</a></span>
 </footer>
 
@@ -390,6 +395,11 @@ kbd { font: 500 0.85em var(--body); padding: 0.05em 0.4em; border: 1px solid var
   </ol>
   <p>Then press <kbd>⌘</kbd> <kbd>⇧</kbd> <kbd>D</kbd> anywhere, or click the menu bar icon. Right-click it to pick a cut.</p>
   <form method="dialog"><button>Done</button></form>
+</dialog>
+
+<dialog class="film" id="film" aria-label="NiteLite, the film">
+  <video src="nitelite-film.mp4" controls playsinline preload="metadata"></video>
+  <form method="dialog"><button>Close</button></form>
 </dialog>
 
 <canvas id="mask" aria-hidden="true"></canvas>
@@ -684,6 +694,11 @@ kbd { font: 500 0.85em var(--body); padding: 0.05em 0.4em; border: 1px solid var
 
   const dialog = document.getElementById("install");
   document.getElementById("how").addEventListener("click", () => dialog.showModal());
+
+  const film = document.getElementById("film"), video = film.querySelector("video");
+  document.getElementById("watch").addEventListener("click", () => { film.showModal(); video.currentTime = 0; video.play().catch(() => {}); });
+  film.addEventListener("close", () => video.pause());
+  film.addEventListener("click", (e) => { if (e.target === film) film.close(); });
 })();
 </script>
 </body>

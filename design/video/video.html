@@ -1,0 +1,575 @@
+<!doctype html>
+<!--
+  NiteLite promo: 1080×1080, ~30s with narration and music, drawn on one canvas from a time value.
+  window.render(t) draws frame t (seconds); render.mjs steps through it and
+  encodes with ffmpeg. Open this file directly to watch it play in real time.
+  The cuts are the same shapes as the app's (OverlayAnimationWindow.swift),
+  with a shorter black hold to keep the pace up.
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; background: #000; }
+  canvas { display: block; width: 1080px; height: 1080px; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1080"></canvas>
+<script>
+const W = 1080, H = 1080;
+const cv = document.getElementById("c");
+let ctx = cv.getContext("2d");   // swapped to a layer while drawing cuts
+const NEON = "#ccff00";
+const FONT = '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", sans-serif';
+const THEMES = {
+  light: { bg: "#fafaf8", ink: "#0b0b0b", muted: "#6b6b6b", line: "#d9d9d6", bar: "#f0f0ec" },
+  dark: { bg: "#111111", ink: "#f4f4f1", muted: "#8e8e8a", line: "#2c2c2a", bar: "#1a1a19" },
+};
+
+// ---------------------------------------------------------------- easing
+const clamp01 = (v) => Math.max(0, Math.min(1, v));
+const seg = (t, a, d) => clamp01((t - a) / d);
+const lerp = (a, b, k) => a + (b - a) * k;
+function bezier(x1, y1, x2, y2) {
+  const A = (a, b) => 1 - 3 * b + 3 * a, B = (a, b) => 3 * b - 6 * a, C = (a) => 3 * a;
+  const at = (t, a, b) => ((A(a, b) * t + B(a, b)) * t + C(a)) * t;
+  const sl = (t, a, b) => 3 * A(a, b) * t * t + 2 * B(a, b) * t + C(a);
+  return (x) => { if (x <= 0) return 0; if (x >= 1) return 1; let t = x; for (let i = 0; i < 8; i++) { const s = sl(t, x1, x2); if (!s) break; t -= (at(t, x1, x2) - x) / s; } return at(t, y1, y2); };
+}
+const easeIn = bezier(0.42, 0, 1, 1), easeOut = bezier(0, 0, 0.58, 1), easeInOut = bezier(0.42, 0, 0.58, 1);
+function spring(t, response, damping) {
+  if (t <= 0) return 0;
+  const wn = (2 * Math.PI) / response, wd = wn * Math.sqrt(1 - damping * damping);
+  return 1 - Math.exp(-damping * wn * t) * (Math.cos(wd * t) + ((damping * wn) / wd) * Math.sin(wd * t));
+}
+const pop = (t) => spring(t, 0.45, 0.55);   // bouncy entrances
+
+// ---------------------------------------------------------------- drawing helpers
+function text(str, x, y, size, { weight = 700, color, align = "center", alpha = 1, scale = 1, rot = 0, track = -0.04 } = {}) {
+  if (alpha <= 0 || scale <= 0) return;
+  ctx.save();
+  ctx.globalAlpha *= alpha;
+  ctx.translate(x, y);
+  ctx.rotate(rot);
+  ctx.scale(scale, scale);
+  ctx.font = `${weight} ${size}px ${FONT}`;
+  ctx.letterSpacing = `${track * size}px`;
+  ctx.fillStyle = color;
+  ctx.textAlign = align;
+  ctx.textBaseline = "middle";
+  ctx.fillText(str, 0, 0);
+  ctx.restore();
+}
+function rrect(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
+function stroke(color, width = 3) { ctx.strokeStyle = color; ctx.lineWidth = width; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.stroke(); }
+function fill(color) { ctx.fillStyle = color; ctx.fill(); }
+function glow(on, fn) { ctx.save(); if (on) { ctx.shadowColor = NEON; ctx.shadowBlur = 28; } fn(); ctx.restore(); }
+
+function sunIcon(cx, cy, r, color) {
+  ctx.beginPath(); ctx.arc(cx, cy, r * 0.42, 0, Math.PI * 2); fill(color);
+  for (let i = 0; i < 8; i++) {
+    const a = (i * Math.PI) / 4;
+    ctx.beginPath();
+    ctx.moveTo(cx + Math.cos(a) * r * 0.68, cy + Math.sin(a) * r * 0.68);
+    ctx.lineTo(cx + Math.cos(a) * r * 0.95, cy + Math.sin(a) * r * 0.95);
+    stroke(color, r * 0.2);
+  }
+}
+function crescent(cx, cy, r, color) {
+  // the circle, minus an offset circle: clip to the moon, fill both with even-odd
+  ctx.save();
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.clip();
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.moveTo(cx + r * 0.55 + r * 0.82, cy - r * 0.4); ctx.arc(cx + r * 0.55, cy - r * 0.4, r * 0.82, 0, Math.PI * 2);
+  ctx.fillStyle = color; ctx.fill("evenodd");
+  ctx.restore();
+}
+function moonIcon(cx, cy, r, color, wobble = 0) {
+  ctx.save(); ctx.translate(cx, cy); ctx.rotate(Math.sin(wobble * Math.PI * 3) * 0.35 * wobble);
+  crescent(0, 0, r, color);
+  ctx.restore();
+}
+function cursor(x, y, press, th) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(1 - press * 0.15, 1 - press * 0.15);
+  ctx.beginPath();
+  ctx.moveTo(0, 0); ctx.lineTo(0, 46); ctx.lineTo(12, 35); ctx.lineTo(21, 54); ctx.lineTo(29, 50); ctx.lineTo(20, 32); ctx.lineTo(36, 32); ctx.closePath();
+  fill(th.ink === "#0b0b0b" ? "#0b0b0b" : "#f4f4f1");
+  stroke(th.bg, 3);
+  ctx.restore();
+}
+
+// ---------------------------------------------------------------- the controls (line drawings, one neon part)
+function lens(cx, cy, s, open, th) {
+  ctx.save(); ctx.translate(cx, cy); ctx.scale(s, s);
+  ctx.beginPath(); ctx.arc(0, 0, 104, 0, Math.PI * 2); stroke(th.ink, 3 / s * 1.6);
+  ctx.setLineDash([1.5, 6]); ctx.beginPath(); ctx.arc(0, 0, 94, 0, Math.PI * 2); stroke(th.ink, 1.6); ctx.setLineDash([]);
+  ctx.beginPath(); ctx.arc(0, 0, 82, 0, Math.PI * 2); stroke(th.ink, 3 / s * 1.6);
+  ctx.save(); ctx.beginPath(); ctx.arc(0, 0, 64, 0, Math.PI * 2); ctx.clip();
+  glow(th.bg === "#111111" && open > 0.05, () => { ctx.beginPath(); ctx.arc(0, 0, 64, 0, Math.PI * 2); fill(NEON); });
+  const k = 0.05 + 0.95 * open, rot = (1 - open) * 1.2;
+  ctx.beginPath(); ctx.arc(0, 0, 70, 0, Math.PI * 2);
+  for (let i = 5; i >= 0; i--) { const a = rot + (i * Math.PI) / 3; const px = Math.cos(a) * 44 * k, py = Math.sin(a) * 44 * k; i === 5 ? ctx.moveTo(px, py) : ctx.lineTo(px, py); }
+  ctx.closePath();
+  fill(th.bg === "#111111" ? "#1e1e1e" : "#0b0b0b");
+  for (let i = 0; i < 6; i++) {
+    const a = rot + (i * Math.PI) / 3, px = Math.cos(a) * 44 * k, py = Math.sin(a) * 44 * k, b = a + 2.06;
+    ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px + Math.cos(b) * 300, py + Math.sin(b) * 300); stroke(th.bg === "#111111" ? "#4a4a47" : th.bg, 1.4);
+  }
+  ctx.restore();
+  ctx.beginPath(); ctx.arc(0, 0, 64, 0, Math.PI * 2); stroke(th.ink, 3 / s * 1.6);
+  ctx.restore();
+}
+
+// ---------------------------------------------------------------- the cuts (same shapes as the app)
+const black = (w, h) => { ctx.fillStyle = "#000"; ctx.fillRect(0, 0, w, h); };
+function holeBlack(r) { black(W, H); if (r <= 0) return; ctx.globalCompositeOperation = "destination-out"; ctx.beginPath(); ctx.arc(W / 2, H / 2, r, 0, Math.PI * 2); ctx.fill(); ctx.globalCompositeOperation = "source-over"; }
+const VELVET = { overlap: 12, hemLag: 0.06, pleats: 9 };
+function velvet(T, revealStart) {
+  const closedAt = (lag) => (revealStart == null ? spring(T - lag, 0.75, 0.86) : 1 - spring(T - revealStart - lag, 0.8, 0.86));
+  const reach = W / 2 + VELVET.overlap;
+  for (const left of [true, false]) {
+    const outer = left ? -40 : W + 40;
+    ctx.beginPath(); ctx.moveTo(outer, 0);
+    for (let i = 0; i <= 24; i++) { const v = i / 24, p = closedAt(VELVET.hemLag * Math.pow(v, 1.4)); const x = reach * p + Math.sin(v * Math.PI * 1.3 + T * 6 + (left ? 0 : Math.PI)) * (2 + 8 * (1 - p)); ctx.lineTo(left ? x : W - x, v * H); }
+    ctx.lineTo(outer, H); ctx.closePath();
+    const lead = Math.max(1, reach * closedAt(0));
+    const g = ctx.createLinearGradient(left ? 0 : W, 0, left ? lead : W - lead, 0);
+    for (let i = 0; i < VELVET.pleats; i++) { const n = VELVET.pleats; g.addColorStop(i / n, "rgb(3,3,3)"); g.addColorStop((i + 0.45) / n, "rgb(28,28,28)"); g.addColorStop((i + 0.8) / n, "rgb(10,10,10)"); }
+    g.addColorStop(1, "#000"); ctx.fillStyle = g; ctx.fill();
+  }
+}
+const CUTS = {
+  iris: { cover: (d) => (d ? 0.18 : 0.12), reveal: (d) => (d ? 0.12 : 0.2), draw(ph, t, d) {
+    const maxR = Math.hypot(W, H) / 2;
+    if (d) { if (ph === "cover") holeBlack((1 - easeIn(seg(t, 0, 0.18))) * maxR); else { ctx.globalAlpha = 1 - easeOut(seg(t, 0, 0.12)); black(W, H); } }
+    else { if (ph === "cover") { ctx.globalAlpha = easeIn(seg(t, 0, 0.12)); black(W, H); } else holeBlack(easeOut(seg(t, 0, 0.2)) * maxR); }
+  } },
+  wipe: { cover: () => 0.2, reveal: () => 0.25, draw(ph, t) {
+    const p = ph === "cover" ? easeIn(seg(t, 0, 0.2)) * 0.5 : 0.5 + easeOut(seg(t, 0, 0.25)) * 0.5;
+    const f = W * 0.1, band = W + f * 2, x = -band + (W + band) * p, g = ctx.createLinearGradient(x, 0, x + band, 0);
+    g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(f / band, "#000"); g.addColorStop(1 - f / band, "#000"); g.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = g; ctx.fillRect(x, 0, band, H);
+  } },
+  tv: { cover: () => 0.23, reveal: () => 0.19, draw(ph, t) {
+    let sx, sy, dot;
+    if (ph === "cover") { sy = 1 - easeIn(seg(t, 0, 0.1)) * 0.995; sx = 1 - easeIn(seg(t, 0.1, 0.08)); dot = t < 0.18 ? easeIn(seg(t, 0.1, 0.04)) : 1 - easeOut(seg(t, 0.18, 0.05)); }
+    else { dot = t < 0.03 ? 0.8 * easeOut(seg(t, 0, 0.03)) : 0.8 * (1 - easeOut(seg(t, 0.03, 0.06))); sx = easeOut(seg(t, 0.03, 0.06)); sy = 0.005 + easeOut(seg(t, 0.09, 0.1)) * 0.995; }
+    black(W, H); ctx.globalCompositeOperation = "destination-out"; ctx.fillRect((W - W * sx) / 2, (H - H * sy) / 2, W * sx, H * sy); ctx.globalCompositeOperation = "source-over";
+    if (dot > 0) { ctx.save(); ctx.translate(W / 2, H / 2); ctx.scale(1, 0.5); const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 10); g.addColorStop(0, `rgba(255,255,255,${dot})`); g.addColorStop(1, "rgba(255,255,255,0)"); ctx.fillStyle = g; ctx.fillRect(-12, -12, 24, 24); ctx.restore(); }
+  } },
+  blinds: { cover: () => 0.25, reveal: () => 0.28, draw(ph, t) {
+    const p = ph === "cover" ? easeIn(seg(t, 0, 0.25)) : 1 - easeOut(seg(t, 0, 0.28)), n = 14, st = 0.02, tr = 1 - st * (n - 1), sh = H / n;
+    ctx.fillStyle = "#000"; for (let i = 0; i < n; i++) { const a = clamp01((p - i * st) / tr); ctx.fillRect(W * (1 - a) * (i % 2 ? 1 : -1), i * sh, W, sh + 1); }
+  } },
+  curtain: { cover: () => 0.62, reveal: () => 0.85, draw(ph, t, d, T, rs) { velvet(T, ph === "reveal" ? rs : null); } },
+};
+const HOLD = 0.18;
+
+// ---------------------------------------------------------------- the desktop
+// Three windows; C has a face. Only used where the windows are the point.
+const WIN = {
+  A: { x: 70, y: 120, w: 540, h: 360, kind: "browser" },
+  B: { x: 450, y: 210, w: 560, h: 380, kind: "code" },
+  C: { x: 220, y: 430, w: 470, h: 330, kind: "face" },
+};
+const WIN_THEME = {
+  light: { bg: "#ffffff", bar: "#f0f0ec", ink: "#0b0b0b", muted: "#d4d4cf" },
+  dark: { bg: "#1d1d1d", bar: "#262625", ink: "#f4f4f1", muted: "#444441" },
+  flash: { bg: "#ffffff", bar: "#ffffff", ink: "#ffffff", muted: "#ffffff" },
+};
+const CC = { x: W - 200, y: 33 };   // the Control Center icon in the menu bar
+function menubar(th, { nitelite = false, night = false, wobble = 0, bounce = 0 } = {}) {
+  ctx.fillStyle = th.bar; ctx.fillRect(0, 0, W, 64);
+  ctx.fillStyle = th.line; ctx.fillRect(0, 64, W, 2);
+  if (nitelite) {
+    const y = 32 - bounce * 14;
+    if (night) moonIcon(48, y, 15, th.ink, wobble); else sunIcon(48, y, 17, th.ink);
+    text("NiteLite", 76, 33, 26, { weight: 600, color: th.ink, align: "left", track: -0.01 });
+  } else {
+    text("Finder", 40, 33, 26, { weight: 600, color: th.ink, align: "left", track: -0.01 });
+  }
+  text(night ? "11:59 PM" : "9:41 AM", W - 40, 33, 26, { weight: 500, color: th.ink, align: "right", track: 0 });
+  // Control Center: two little toggles
+  for (const [dy, left] of [[-6, false], [6, true]]) { rrect(CC.x - 14, CC.y + dy - 5, 28, 10, 5); stroke(th.ink, 2.2); ctx.beginPath(); ctx.arc(CC.x + (left ? -9 : 9), CC.y + dy, 3, 0, Math.PI * 2); fill(th.ink); }
+  for (let i = 0; i < 2; i++) { rrect(W - 300 + i * 46, 22, 26, 22, 5); stroke(th.muted, 2.5); }
+}
+function face(cx, cy, { eyes = 1, mouth = "flat", look = 0 }, c) {
+  // eyes: 1 open, <1 squint, >1 shocked
+  for (const ex of [-70, 70]) {
+    const r = 26 * Math.max(1, eyes * 0.9);
+    if (eyes < 0.5) { const d = ex < 0 ? 1 : -1; ctx.beginPath(); ctx.moveTo(cx + ex - 22 * d, cy - 14); ctx.lineTo(cx + ex + 18 * d, cy); ctx.lineTo(cx + ex - 22 * d, cy + 14); stroke(c.ink, 6); continue; }
+    ctx.beginPath(); ctx.ellipse(cx + ex, cy, r, r * Math.min(1, eyes), 0, 0, Math.PI * 2); fill(c.bg === "#1d1d1d" ? "#f4f4f1" : "#ffffff"); stroke(c.ink, 4);
+    ctx.beginPath(); ctx.arc(cx + ex + look * 8, cy, 9, 0, Math.PI * 2); fill("#0b0b0b");
+  }
+  ctx.beginPath();
+  if (mouth === "o") { ctx.ellipse(cx, cy + 78, 18, 24, 0, 0, Math.PI * 2); fill(c.ink); }
+  else if (mouth === "smile") { ctx.arc(cx, cy + 50, 40, 0.2 * Math.PI, 0.8 * Math.PI); stroke(c.ink, 5); }
+  else if (mouth === "wince") { ctx.moveTo(cx - 40, cy + 76); for (let i = 1; i <= 6; i++) ctx.lineTo(cx - 40 + i * 13.3, cy + 76 + (i % 2 ? -9 : 9)); stroke(c.ink, 5); }
+  else { ctx.moveTo(cx - 34, cy + 72); ctx.lineTo(cx + 34, cy + 72); stroke(c.ink, 5); }
+}
+function win(key, mode, frame, extra = {}) {
+  const { x, y, w, h, kind } = WIN[key], c = WIN_THEME[mode];
+  rrect(x, y, w, h, 16); fill(c.bg);
+  ctx.save(); rrect(x, y, w, h, 16); ctx.clip();
+  ctx.fillStyle = c.bar; ctx.fillRect(x, y, w, 44);
+  if (mode !== "flash") {
+    [0, 1, 2].forEach((i) => { ctx.beginPath(); ctx.arc(x + 26 + i * 22, y + 22, 7, 0, Math.PI * 2); fill(c.muted); });
+    if (kind === "browser") {
+      rrect(x + 120, y + 11, w - 160, 22, 11); fill(c.bg);
+      rrect(x + 36, y + 80, w * 0.55, 34, 8); fill(c.ink);
+      for (let i = 0; i < 4; i++) { rrect(x + 36, y + 140 + i * 30, w * (0.82 - i * 0.1), 12, 6); fill(c.muted); }
+      rrect(x + 36, y + h - 70, 150, 40, 20); fill(NEON);
+    }
+    if (kind === "code") {
+      [0, 1, 2, 2, 1, 2, 3, 3, 2, 1, 0].forEach((n, i) => { rrect(x + 36 + n * 30, y + 70 + i * 27, 80 + ((i * 53) % 170), 11, 5); fill(i === 4 ? NEON : c.muted); });
+    }
+    if (kind === "face") face(x + w / 2, y + 150, extra, c);
+  }
+  ctx.restore();
+  rrect(x, y, w, h, 16); stroke(frame, 3);
+}
+function desktop(th, s) {
+  ctx.fillStyle = th.bg; ctx.fillRect(0, 0, W, H);
+  menubar(th, s.menu || {});
+  for (const k of ["A", "B", "C"]) win(k, s[k], th.ink, k === "C" ? s.face || {} : {});
+}
+// ---------------------------------------------------------------- the five controls (as on the site)
+function slide(cx, cy, s, on, th) {
+  ctx.save(); ctx.translate(cx - 130 * s, cy - 75 * s); ctx.scale(s, s);
+  const lw = 3 / s * 1.6 * 0.6;
+  rrect(4, 4, 252, 142, 16); fill(th.bg); stroke(th.ink, lw);
+  text("OFF", 70, 32, 13, { weight: 650, color: th.ink, track: 0.1 });
+  text("ON", 190, 32, 13, { weight: 650, color: th.ink, track: 0.1 });
+  ctx.save(); ctx.globalAlpha = on; rrect(45, 46, 170, 60, 30); fill(NEON); ctx.restore();
+  rrect(45, 46, 170, 60, 30); stroke(th.ink, lw);
+  const kx = 84 * on;
+  rrect(50 + kx, 51, 76, 50, 25); fill(th.bg); stroke(th.ink, lw);
+  for (const x of [80, 88, 96]) { ctx.beginPath(); ctx.moveTo(x + kx, 64); ctx.lineTo(x + kx, 88); stroke(th.ink, 2); }
+  ctx.restore();
+}
+function knob(cx, cy, s, on, th) {
+  ctx.save(); ctx.translate(cx, cy); ctx.scale(s, s);
+  const lw = 3 / s * 1.6 * 0.6;
+  ctx.beginPath(); ctx.arc(0, 0, 118, 0, Math.PI * 2); stroke(th.ink, lw);
+  text("OFF", -72, -70, 14, { weight: 650, color: th.ink, track: 0.1 });
+  text("ON", 72, -70, 14, { weight: 650, color: th.ink, track: 0.1 });
+  ctx.beginPath(); ctx.arc(0, 100, 7, 0, Math.PI * 2); fill(on > 0.5 ? NEON : th.bg); stroke(th.ink, 2);
+  ctx.rotate(((-45 + 90 * on) * Math.PI) / 180);
+  ctx.beginPath(); ctx.arc(0, 0, 84, 0, Math.PI * 2); fill(th.bg); stroke(th.ink, lw);
+  ctx.beginPath(); ctx.arc(0, 0, 62, 0, Math.PI * 2); stroke(th.ink, lw);
+  ctx.beginPath(); ctx.moveTo(0, -58); ctx.lineTo(0, -26); stroke(th.ink, 8);
+  ctx.restore();
+}
+function sky(x, y, w, h, night) {
+  ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+  ctx.fillStyle = "#0b0b0b"; ctx.fillRect(x, y, w, h);
+  ctx.globalAlpha = 1 - night; ctx.fillStyle = "#eeffb8"; ctx.fillRect(x, y, w, h); ctx.globalAlpha = 1;
+  ctx.beginPath(); ctx.arc(x + w * 0.68, y + h * 0.25 + easeInOut(night) * h * 0.9, w * 0.12, 0, Math.PI * 2); fill(NEON);
+  crescent(x + w * 0.32, y + h * 0.24 + (1 - easeInOut(clamp01(night * 1.2 - 0.2))) * h * 0.9, w * 0.085, "#f4f4f1");
+  ctx.restore();
+}
+function blinds(cx, cy, s, closed, th) {
+  ctx.save(); ctx.translate(cx - 100 * s, cy - 130 * s); ctx.scale(s, s);
+  const lw = 3 / s * 1.6 * 0.6;
+  rrect(14, 14, 172, 232, 4); fill(th.bg); stroke(th.ink, lw);
+  sky(24, 24, 152, 212, closed);
+  ctx.strokeStyle = th.ink; ctx.lineWidth = 2; ctx.strokeRect(24, 24, 152, 212);
+  const k = lerp(0.22, 1.12, closed);
+  for (let i = 0; i < 11; i++) { const y = 38 + i * 18.6, hh = 17 * k; ctx.beginPath(); ctx.rect(26, y + 8.5 - hh / 2, 148, hh); fill(th.bg); stroke(th.ink, 2); }
+  rrect(18, 22, 164, 12, 2); fill(th.bg); stroke(th.ink, lw);
+  ctx.restore();
+}
+function curtains(cx, cy, s, closed, th) {
+  ctx.save(); ctx.translate(cx - 110 * s, cy - 130 * s); ctx.scale(s, s);
+  const lw = 3 / s * 1.6 * 0.6;
+  sky(42, 38, 136, 192, closed);
+  ctx.strokeStyle = th.ink; ctx.lineWidth = lw; ctx.strokeRect(42, 38, 136, 192);
+  const k = lerp(0.28, 1.0, closed);
+  for (const left of [true, false]) {
+    const w = 96 * k, x0 = left ? 16 : 204 - w;
+    ctx.beginPath(); ctx.rect(x0, 26, w, 220); fill(th.bg); stroke(th.ink, lw);
+    for (let f = 1; f < 6; f++) { const fx = x0 + (w * f) / 6; ctx.beginPath(); ctx.moveTo(fx, 26); ctx.lineTo(fx, 246); stroke(th.ink, 1.6); }
+  }
+  ctx.beginPath(); ctx.moveTo(8, 22); ctx.lineTo(212, 22); stroke(th.ink, lw);
+  ctx.beginPath(); ctx.moveTo(204, 24); ctx.lineTo(204, 194 + closed * 14); stroke(th.ink, 2);
+  ctx.beginPath(); ctx.ellipse(204, 210 + closed * 14, 11, 17, 0, 0, Math.PI * 2); fill(NEON); stroke(th.ink, 2);
+  ctx.restore();
+}
+function keycap(x, y, label, s, press, th) {
+  if (s <= 0) return;
+  ctx.save(); ctx.translate(x, y + press * 10); ctx.scale(s, s * (1 - press * 0.08));
+  rrect(-62, -58, 124, 116, 22); fill(press > 0.3 ? NEON : th.bg); stroke(th.ink, 4);
+  text(label, 0, -2, 60, { weight: 600, color: press > 0.3 ? "#0b0b0b" : th.ink, track: 0 });
+  ctx.restore();
+}
+
+// ---------------------------------------------------------------- the camera
+// [time, x, y, zoom] keys, eased between. x, y is the point at the centre of the frame.
+function camPath(t, keys) {
+  if (t <= keys[0][0]) return keys[0].slice(1);
+  for (let i = 1; i < keys.length; i++) {
+    const [t1, ...b] = keys[i], [t0, ...a] = keys[i - 1];
+    if (t <= t1) { const k = easeInOut((t - t0) / (t1 - t0)); return a.map((v, j) => lerp(v, b[j], k)); }
+  }
+  return keys[keys.length - 1].slice(1);
+}
+const WIDE = [540, 540, 1];
+const MENU_NITELITE = [245, 245, 2.2];   // the NiteLite icon, top left
+const MENU_CC = [780, 300, 1.8];         // the menu bar and Control Center, top right
+
+// ---------------------------------------------------------------- title cards
+// Silent-film intertitles: a ruled frame, a neon diamond, a line or two of type.
+function titleCard(th, lines, t) {
+  ctx.fillStyle = th.bg; ctx.fillRect(0, 0, W, H);
+  const a = seg(t, 0, 0.25);
+  ctx.save(); ctx.globalAlpha = a;
+  ctx.strokeStyle = th.ink; ctx.lineWidth = 3; ctx.strokeRect(70, 70, W - 140, H - 140);
+  ctx.lineWidth = 1.5; ctx.strokeRect(88, 88, W - 176, H - 176);
+  for (const y of [88, H - 88]) { ctx.save(); ctx.translate(W / 2, y); ctx.rotate(Math.PI / 4); ctx.fillStyle = th.bg; ctx.fillRect(-18, -18, 36, 36); ctx.fillStyle = NEON; ctx.fillRect(-11, -11, 22, 22); ctx.strokeStyle = th.ink; ctx.lineWidth = 2; ctx.strokeRect(-11, -11, 22, 22); ctx.restore(); }
+  ctx.restore();
+  const lh = 104, y0 = H / 2 - ((lines.length - 1) * lh) / 2;
+  lines.forEach((l, i) => text(l, W / 2, y0 + i * lh, 88, { color: th.ink, alpha: seg(t, 0.1 + i * 0.25, 0.2), scale: 0.94 + 0.06 * pop(t - 0.1 - i * 0.25) }));
+}
+const card = (theme, ...lines) => (t) => titleCard(THEMES[theme], lines, t);
+
+// ---------------------------------------------------------------- the problem
+// The camera leans into Control Center for three clicks, pulls back, and the flash hits.
+const PANEL = { x: W - 480, y: 80, w: 450, h: 400 };
+function ccPanel(th, stage, darkOn, k) {
+  if (k <= 0) return;
+  const { x, y, w, h } = PANEL;
+  ctx.save(); ctx.translate(x + w, y); ctx.scale(lerp(0.85, 1, k), lerp(0.85, 1, k)); ctx.translate(-x - w, -y); ctx.globalAlpha = clamp01(k * 1.5);
+  rrect(x, y, w, h, 28); fill("#ffffff"); stroke(th.ink, 3);
+  const tile = (tx, ty, tw, th2) => { rrect(tx, ty, tw, th2, 18); fill("#f3f3f0"); };
+  if (stage === 0) {
+    tile(x + 20, y + 20, 200, 160);
+    ["Wi-Fi", "Bluetooth", "AirDrop"].forEach((n, i) => { ctx.beginPath(); ctx.arc(x + 56, y + 58 + i * 44, 16, 0, Math.PI * 2); fill(i === 0 ? NEON : "#d9d9d4"); text(n, x + 84, y + 59 + i * 44, 22, { weight: 600, color: "#0b0b0b", align: "left", track: -0.01 }); });
+    tile(x + 230, y + 20, 200, 75); text("Focus", x + 262, y + 58, 22, { weight: 600, color: "#0b0b0b", align: "left", track: -0.01 });
+    tile(x + 230, y + 105, 200, 75); text("Mirroring", x + 262, y + 143, 22, { weight: 600, color: "#0b0b0b", align: "left", track: -0.01 });
+    for (const [i, n] of [[0, "Display"], [1, "Sound"]]) {
+      const ty = y + 195 + i * 95; tile(x + 20, ty, 410, 85);
+      text(n, x + 42, ty + 26, 20, { weight: 600, color: "#0b0b0b", align: "left", track: -0.01 });
+      rrect(x + 42, ty + 48, 366, 20, 10); fill("#d9d9d4"); rrect(x + 42, ty + 48, 230, 20, 10); fill("#ffffff"); stroke("#0b0b0b", 2);
+    }
+  } else {
+    text("Display", x + 30, y + 46, 30, { weight: 700, color: "#0b0b0b", align: "left" });
+    rrect(x + 30, y + 80, 390, 24, 12); fill("#d9d9d4"); rrect(x + 30, y + 80, 250, 24, 12); fill("#ffffff"); stroke("#0b0b0b", 2);
+    ["Dark Mode", "Night Shift", "True Tone"].forEach((n, i) => {
+      const ry = y + 160 + i * 72; tile(x + 20, ry - 30, 410, 60);
+      ctx.beginPath(); ctx.arc(x + 58, ry, 18, 0, Math.PI * 2); fill(i === 0 && darkOn ? NEON : "#d9d9d4");
+      text(n, x + 90, ry + 1, 24, { weight: 600, color: "#0b0b0b", align: "left", track: -0.01 });
+    });
+  }
+  ctx.restore();
+}
+const CLICKS = [1.3, 2.1, 2.9];   // the narrator says "Click." on each
+const FLASH = 3.75;               // when the flash hits, on "this"
+function flashState(t) {
+  const at = (a, b) => (t < FLASH + a ? "light" : t < FLASH + b ? "flash" : "dark");
+  return {
+    whiteout: t > FLASH && t < FLASH + 0.08,
+    th: t > FLASH ? THEMES.dark : THEMES.light,
+    A: at(0.08, 0.27), B: at(0.15, 0.37), C: at(0.23, 0.47),
+    face: t > FLASH + 0.08 ? { eyes: 0.2, mouth: "wince" } : { eyes: 1, mouth: "flat", look: 1 },
+    menu: { night: t > FLASH },
+  };
+}
+function problem(t, T) {
+  const s = flashState(t);
+  desktop(s.th, s);
+  if (s.whiteout) { ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, H); return; }
+  const pts = [[640, 560], [CC.x + 4, CC.y + 4], [PANEL.x + 220, PANEL.y + 236], [PANEL.x + 120, PANEL.y + 166]];
+  const legs = [[0.3, 0.9], [1.45, 0.5], [2.25, 0.5]];
+  let p = pts[0];
+  legs.forEach(([a, d], i) => { if (t > a) { const m = easeInOut(seg(t, a, d)); p = [lerp(pts[i][0], pts[i + 1][0], m), lerp(pts[i][1], pts[i + 1][1], m)]; } });
+  const press = Math.max(...CLICKS.map((c) => seg(t, c, 0.06) - seg(t, c + 0.08, 0.08)));
+  const open = t < CLICKS[0] ? 0 : t < 3.05 ? pop(t - CLICKS[0]) : 1 - seg(t, 3.05, 0.1);
+  ccPanel(s.th, t < CLICKS[1] + 0.05 ? 0 : 1, t > CLICKS[2] + 0.02, open);
+  cursor(p[0], p[1], press, s.th);
+  // every click gets a ring, and a running count
+  CLICKS.forEach((c, i) => {
+    const k = seg(t, c, 0.4);
+    if (k > 0 && k < 1) { ctx.save(); ctx.globalAlpha = 1 - k; ctx.beginPath(); ctx.arc(p[0], p[1], 10 + k * 46, 0, Math.PI * 2); stroke(NEON, 6); ctx.restore(); }
+  });
+  const n = CLICKS.filter((c) => t > c).length;
+  if (n && t < 3.05) {
+    const k = pop(t - CLICKS[n - 1]);
+    ctx.save(); ctx.translate(p[0] + 58, p[1] + 66); ctx.scale(k, k);
+    ctx.beginPath(); ctx.arc(0, 0, 26, 0, Math.PI * 2); fill(NEON); stroke("#0b0b0b", 3);
+    text(String(n), 0, 1, 30, { weight: 800, color: "#0b0b0b", track: 0 });
+    ctx.restore();
+  }
+}
+
+// ---------------------------------------------------------------- the fix
+function fix(t, T) {
+  const th = THEMES.light, press = seg(t, 1.4, 0.06) - seg(t, 1.48, 0.08);
+  desktop(th, { A: "light", B: "light", C: "light", face: { eyes: 1, mouth: "smile", look: -1 }, menu: { nitelite: true, bounce: Math.sin(seg(t, 1.4, 0.3) * Math.PI) } });
+  const m = easeInOut(seg(t, 0.3, 0.85));
+  cursor(lerp(820, 50, m), lerp(860, 36, easeOut(m)), press, th);
+}
+function night(t, T) {
+  const th = THEMES.dark;
+  const shock = t > 0.95 ? 1.35 + 0.15 * Math.sin(seg(t, 0.95, 0.4) * Math.PI) : 1;
+  desktop(th, { A: "dark", B: "dark", C: "dark", face: { eyes: shock, mouth: t > 0.95 ? "o" : "flat" }, menu: { nitelite: true, night: true, wobble: 1 - seg(t, 0.1, 0.8) } });
+}
+
+// ---------------------------------------------------------------- the five cuts, the shortcut, the end
+const CONTROLS = [
+  { name: "Iris", w: 210, draw: (x, y, s, k, th) => lens(x, y, s * 0.95, 1 - k, th) },
+  { name: "Wipe", w: 260, draw: (x, y, s, k, th) => slide(x, y, s, 1 - k, th) },
+  { name: "Old TV", w: 236, draw: (x, y, s, k, th) => knob(x, y, s, 1 - k, th) },
+  { name: "Blinds", w: 200, draw: (x, y, s, k, th) => blinds(x, y, s, k, th) },
+  { name: "Curtain call", w: 220, draw: (x, y, s, k, th) => curtains(x, y, s, k, th) },
+];
+const PICK = ["Pick your cut: iris, wipe, old TV, blinds, or the full curtain call.", 0.2];
+// when the narrator says a control's name, roughly: its place in the line, spread over the line's length
+const spoken = (name) => PICK[1] + (PICK[0].toLowerCase().indexOf(name.toLowerCase()) / PICK[0].length) * voLen(PICK[0]);
+function five(t, T) {
+  const th = THEMES.light, s = 0.74, gap = 36;
+  const total = CONTROLS.reduce((n, c) => n + c.w * s, 0) + gap * (CONTROLS.length - 1);
+  text("Pick your cut.", W / 2, 260, 80, { color: th.ink, scale: pop(t - 0.05) });
+  let x = (W - total) / 2;
+  CONTROLS.forEach((c) => {
+    const at = spoken(c.name), cx = x + (c.w * s) / 2, k = pop(t - at + 0.15);
+    // each one does its thing as it's named, then undoes it
+    const act = Math.sin(seg(t, at, 0.9) * Math.PI);
+    if (k > 0) {
+      ctx.save(); ctx.translate(cx, 560); ctx.scale(k, k); ctx.translate(-cx, -560);
+      c.draw(cx, 560, s, easeInOut(act), th);
+      ctx.restore();
+      text(c.name, cx, 710, 32, { weight: 600, color: th.ink, alpha: seg(t, at - 0.05, 0.2), track: -0.01 });
+    }
+    x += c.w * s + gap;
+  });
+}
+function shortcut(t, T) {
+  const th = THEMES.dark;
+  ["⌘", "⇧", "D"].forEach((key, i) => {
+    const press = Math.sin(seg(t, 1.5 + i * 0.05, 0.25) * Math.PI);
+    keycap(W / 2 - 180 + i * 180, 460, key, 1.4 * pop(t - 0.2 - i * 0.35), press, th);
+  });
+  const d = seg(t, 1.65, 0.6);
+  if (d > 0 && d < 1) {
+    const x = W / 2 + 260 + d * 120, y = 350 - Math.sin(d * Math.PI) * 120 + d * 80;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(0.6 + d); ctx.globalAlpha = 1 - d * 0.3;
+    ctx.beginPath(); ctx.moveTo(0, -22); ctx.quadraticCurveTo(16, 4, 0, 14); ctx.quadraticCurveTo(-16, 4, 0, -22); fill(NEON); stroke("#0b0b0b", 3);
+    ctx.restore();
+  }
+}
+function endCard(t, T) {
+  const th = THEMES.light, open = spring(t - 0.15, 0.7, 0.6);
+  ctx.save(); ctx.translate(W / 2, 390); ctx.scale(pop(t), pop(t));
+  ctx.fillStyle = "#0b0b0b"; rrect(-200, -200, 400, 400, 92); ctx.fill();
+  lens(0, 0, 1.55, clamp01(open), THEMES.dark);
+  ctx.restore();
+  text("NiteLite", W / 2, 690, 120, { color: th.ink, alpha: seg(t, 0.4, 0.25), scale: 0.92 + 0.08 * pop(t - 0.4) });
+  text("Let there be night.", W / 2, 775, 44, { weight: 500, color: th.muted, alpha: seg(t, 0.6, 0.3), track: -0.01 });
+  const pa = seg(t, 0.85, 0.3);
+  ctx.save(); ctx.globalAlpha = pa; rrect(W / 2 - 230, 840, 460, 84, 42); fill(NEON); stroke("#0b0b0b", 3); ctx.restore();
+  text("nitelite.space.fast", W / 2, 883, 40, { weight: 650, color: "#0b0b0b", alpha: pa, track: -0.01 });
+  text("Free · Open source · Zero flicker (we checked)", W / 2, 985, 30, { weight: 500, color: th.muted, alpha: seg(t, 1.3, 0.3), track: 0 });
+}
+
+// ---------------------------------------------------------------- the edit
+// vo: narration lines, [text, start in the shot, or "next" to follow the line before]. A shot runs at least `len`, and
+// long enough for its lines (render.mjs measures them and sets window.VOICE).
+const SHOTS = [
+  { draw: card("dark", "Switching to", "Dark Mode on a Mac…"), theme: "dark", len: 2.0, cut: "wipe",
+    vo: [["Switching your Mac to Dark Mode?", 0.25]] },
+  { draw: problem, theme: "light", len: 5.0, cut: "tv",
+    vo: [["It's buried in Control Center.", 0.05], ["Click.", CLICKS[0]], ["Click.", CLICKS[1]], ["Click.", CLICKS[2]],
+      ["And then, this.", FLASH - 0.75], ["Every app flashes while it repaints.", FLASH + 0.85]],
+    cam: (t) => camPath(t, [[0, 700, 420, 1.4], [0.7, ...MENU_CC], [3.0, ...MENU_CC], [3.45, ...WIDE]]),
+    shake: (t) => { const k = 1 - seg(t, FLASH, 0.45); return t > FLASH && k > 0 ? [Math.sin(t * 97) * 12 * k, Math.cos(t * 83) * 9 * k] : [0, 0]; } },
+  { draw: card("light", "NiteLite.", "One click."), theme: "light", len: 1.6, cut: "blinds",
+    vo: [["NiteLite fixes that.", 0.2]] },
+  { draw: fix, theme: "light", len: 2.0, cut: "iris",
+    vo: [["One click in the menu bar.", 0.25]],
+    cam: (t) => camPath(t, [[0.3, ...WIDE], [1.15, ...MENU_NITELITE]]) },
+  { draw: night, theme: "dark", len: 2.6, cut: "curtain",
+    vo: [["The screen cuts to black while apps repaint. No flash.", 0.2]],
+    cam: (t) => camPath(t, [[0.15, ...MENU_NITELITE], [1.0, ...WIDE]]) },
+  { draw: five, theme: "light", len: 4.2, cut: "wipe",
+    vo: [PICK],
+    cam: (t) => camPath(t, [[0, 540, 540, 1], [4.2, 540, 560, 1.06]]) },
+  { draw: card("dark", "Or press ⌘⇧D."), theme: "dark", len: 1.6, cut: "tv",
+    vo: [["Or press Command, Shift, D.", 0.2]] },
+  { draw: shortcut, theme: "dark", len: 2.6, cut: "iris",
+    vo: [["Three fingers. Barely cardio.", 0.9]],
+    cam: (t) => camPath(t, [[0, 540, 540, 1], [2.6, 540, 520, 1.05]]) },
+  { draw: endCard, theme: "light", len: 4.0, cut: null,
+    vo: [["NiteLite. Free, open source, and a little bit dramatic.", 0.3], ["Let there be night.", "next"]],
+    cam: (t) => camPath(t, [[0, 540, 540, 1.04], [4.0, ...WIDE]]) },
+];
+// Until render.mjs measures the real recordings, guess ~2.6 words a second
+const VOICE = window.VOICE || {};
+const voLen = (line) => VOICE[line] ?? line.split(/\s+/).length / 2.6;
+let clock = 0;
+const VO_TRACK = [];
+const TIMELINE = SHOTS.map((s, i) => {
+  let end = 0;
+  for (const [line, when] of s.vo || []) {
+    const at = when === "next" ? end + 0.35 : when;
+    VO_TRACK.push({ line, at: clock + at });
+    end = at + voLen(line);
+  }
+  const len = Math.max(s.len, end + 0.3);
+  const shot = { ...s, len, start: clock };
+  if (s.cut) {
+    const c = CUTS[s.cut], toDark = SHOTS[i + 1].theme === "dark";
+    Object.assign(shot, { cutAt: clock + len, toDark, cover: c.cover(toDark), reveal: c.reveal(toDark), hold: s.hold ?? HOLD });
+    clock = shot.cutAt + shot.cover + shot.hold;   // the next shot starts as the reveal does
+  } else {
+    clock += len;
+  }
+  return shot;
+});
+const DURATION = clock;
+window.VO_LINES = SHOTS.flatMap((s) => (s.vo || []).map(([line]) => line));
+window.VO_TRACK = VO_TRACK;
+window.MUSIC_CUES = { end: TIMELINE[TIMELINE.length - 1].start };
+
+// ---------------------------------------------------------------- render(t)
+// Cuts draw on their own layer: the iris and TV punch holes with destination-out,
+// which on the main canvas would erase the shot underneath.
+const layer = document.createElement("canvas"); layer.width = W; layer.height = H;
+const layerCtx = layer.getContext("2d"), mainCtx = ctx;
+window.DURATION = DURATION;
+window.render = function (T) {
+  let cur = TIMELINE[0];
+  for (const s of TIMELINE) if (T >= s.start) cur = s;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = THEMES[cur.theme].bg; ctx.fillRect(0, 0, W, H);
+  const lt = Math.min(T - cur.start, cur.len);
+  const [cx, cy, z] = cur.cam ? cur.cam(lt) : WIDE, [sx, sy] = cur.shake ? cur.shake(lt) : [0, 0];
+  ctx.save();
+  ctx.translate(W / 2 + sx, H / 2 + sy); ctx.scale(z, z); ctx.translate(-cx, -cy);
+  cur.draw(lt, T);
+  ctx.restore();
+  for (const s of TIMELINE) {
+    if (!s.cut || T < s.cutAt) continue;
+    const local = T - s.cutAt, c = CUTS[s.cut], rs = s.cover + s.hold;
+    if (local > rs + s.reveal) continue;
+    ctx = layerCtx;
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.clearRect(0, 0, W, H);
+    if (local < rs) c.draw("cover", local, s.toDark, local, null); else c.draw("reveal", local - rs, s.toDark, local, rs);
+    ctx = mainCtx;
+    ctx.drawImage(layer, 0, 0);
+  }
+};
+
+if (!navigator.webdriver) {
+  const t0 = performance.now();
+  const loop = (now) => { window.render(((now - t0) / 1000) % (DURATION + 0.6)); requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+} else {
+  window.render(0);
+}
+</script>
+</body>
+</html>
