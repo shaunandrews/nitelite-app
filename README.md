@@ -36,7 +36,7 @@ Builds a Release copy, quits any running NiteLite, installs it to `/Applications
 | --- | --- |
 | `./build.sh` | Debug build and launch (for development) |
 | `./build.sh release` | Release build to `dist/NiteLite.app` (universal: Apple silicon + Intel) |
-| `./build.sh package` | Release build zipped to `dist/NiteLite.zip`, copied into `site/` for the download page |
+| `./build.sh package` | Release build zipped to `dist/NiteLite.zip`, copied into `site/` for the download page, plus a versioned zip and Sparkle `appcast.xml` in `site/updates/` |
 | `./build.sh clean` | Delete `build/` and `dist/` |
 
 ### Code signing
@@ -48,6 +48,9 @@ NITELITE_SIGN_IDENTITY="Your Cert Name" ./build.sh install
 
 List available identities with `security find-identity -v -p codesigning`.
 
+### Updates
+NiteLite updates itself with Sparkle from `https://nitelite.space.fast/updates/appcast.xml`. To ship a release: commit, `./build.sh package`, `sf publish site`. Updates are signed with a key in the login keychain, so back it up. The full release flow, key backup and testing are in [docs/05-updates.md](docs/05-updates.md).
+
 ### Launch at login
 System Settings → General → Login Items → add NiteLite.
 
@@ -57,12 +60,12 @@ The site lives in `site/` and is published at **https://nitelite.space.fast** (S
 
 ### Publish an update
 ```bash
-./build.sh package    # rebuilds NiteLite.zip into site/
-sf publish site       # publishes a new version to the same space
+./build.sh package    # rebuilds NiteLite.zip into site/, plus site/updates/ (update zip + appcast)
+sf publish site       # publishes a new version to the same space, which also ships the app update
 ```
 
 - `site/.spacefast/space.json` links the folder to the space; `state.json` next to it is local-only and gitignored.
-- `site/NiteLite.zip` is gitignored. Always run `./build.sh package` before publishing, or the page links to a stale build.
+- `site/NiteLite.zip` and `site/updates/*.zip` are gitignored; `site/updates/appcast.xml` is committed. Always run `./build.sh package` before publishing, or the page links to a stale build.
 - When the app version changes, update the version and size in `site/index.html` (hero text and the JSON-LD block).
 - Public access is a Spacefast grant on `/**`. A `/*` pattern does not cover the homepage.
 
@@ -126,7 +129,7 @@ NiteLite/
 ├── Assets.xcassets              # App icon
 ├── Info.plist                   # App metadata
 └── NiteLite.entitlements        # Required permissions
-docs/                            # Architecture notes
+docs/                            # Architecture notes (05-updates.md: releases and Sparkle)
 marketing/                       # Original placeholder demo page
 ```
 

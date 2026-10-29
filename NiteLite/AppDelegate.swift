@@ -1,9 +1,12 @@
 import Cocoa
 import SwiftUI
 import Carbon
+import Sparkle
 
 class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusItem: NSStatusItem?
+    // Sparkle checks https://nitelite.space.fast/updates/appcast.xml (SUFeedURL in Info.plist)
+    private let updaterController = SPUStandardUpdaterController(startingUpdater: true, updaterDelegate: nil, userDriverDelegate: nil)
     private var darkModeManager = DarkModeManager()
     private var animationManager = OverlayAnimationManager()
     private var hotKeyRef: EventHotKeyRef?
@@ -117,9 +120,14 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         
         animationItem.submenu = animationSubmenu
         menu.addItem(animationItem)
-        
+
         // Add separator
         menu.addItem(NSMenuItem.separator())
+
+        let updatesItem = NSMenuItem(title: "Check for Updates…", action: #selector(checkForUpdates), keyEquivalent: "")
+        updatesItem.target = self
+        updatesItem.isEnabled = updaterController.updater.canCheckForUpdates
+        menu.addItem(updatesItem)
         
         // Add the quit item
         let quitItem = NSMenuItem(title: "Quit NiteLite", action: #selector(quitApplication), keyEquivalent: "q")
@@ -143,6 +151,12 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         AnimationPreferences.shared.animationType = animationType
     }
     
+    @objc private func checkForUpdates() {
+        // A menubar-only app isn't frontmost, so bring it forward or Sparkle's window opens behind others
+        NSApp.activate(ignoringOtherApps: true)
+        updaterController.checkForUpdates(nil)
+    }
+
     @objc private func quitApplication() {
         NSApplication.shared.terminate(nil)
     }

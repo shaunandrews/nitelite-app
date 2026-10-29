@@ -13,6 +13,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     private var animationManager = OverlayAnimationManager() // Animation coordinator
     private var hotKeyRef: EventHotKeyRef?         // Global shortcut reference
     private var isToggling = false                 // Debounce flag
+    private let updaterController = SPUStandardUpdaterController(...) // Sparkle updates
 }
 ```
 
@@ -94,8 +95,9 @@ private func performDarkModeToggle() {
 ### Right Click - Context Menu
 
 Shows menu with:
-1. **Animation Style** submenu (Iris / Wipe options)
-2. **Quit NiteLite** option
+1. **Animation Style** submenu (one item per `AnimationType`)
+2. **Check for Updates…**: activates the app, then asks Sparkle to check (see [05-updates.md](05-updates.md))
+3. **Quit NiteLite** option
 
 Menu handling uses a temporary assignment pattern:
 ```swift

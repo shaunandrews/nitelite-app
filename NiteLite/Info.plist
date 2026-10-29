@@ -24,6 +24,12 @@
     <string>NSApplication</string>
     <key>LSUIElement</key>
     <true/>
+    <key>SUFeedURL</key>
+    <string>https://nitelite.space.fast/updates/appcast.xml</string>
+    <key>SUPublicEDKey</key>
+    <string>VTE75+w0evsnes5Iq7WaSn5iBLwnGezWF4PjjVR075E=</string>
+    <key>SUEnableAutomaticChecks</key>
+    <true/>
     <key>NSAppleEventsUsageDescription</key>
     <string>NiteLite needs permission to toggle system appearance settings.</string>
 </dict>
