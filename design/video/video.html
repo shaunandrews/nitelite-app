@@ -452,13 +452,6 @@ function shortcut(t, T) {
     const press = Math.sin(seg(t, 1.5 + i * 0.05, 0.25) * Math.PI);
     keycap(W / 2 - 180 + i * 180, 460, key, 1.4 * pop(t - 0.2 - i * 0.35), press, th);
   });
-  const d = seg(t, 1.65, 0.6);
-  if (d > 0 && d < 1) {
-    const x = W / 2 + 260 + d * 120, y = 350 - Math.sin(d * Math.PI) * 120 + d * 80;
-    ctx.save(); ctx.translate(x, y); ctx.rotate(0.6 + d); ctx.globalAlpha = 1 - d * 0.3;
-    ctx.beginPath(); ctx.moveTo(0, -22); ctx.quadraticCurveTo(16, 4, 0, 14); ctx.quadraticCurveTo(-16, 4, 0, -22); fill(NEON); stroke("#0b0b0b", 3);
-    ctx.restore();
-  }
 }
 function endCard(t, T) {
   const th = THEMES.light, open = spring(t - 0.15, 0.7, 0.6);
@@ -498,9 +491,8 @@ const SHOTS = [
     cam: (t) => camPath(t, [[0, 540, 540, 1], [4.2, 540, 560, 1.06]]) },
   { draw: card("dark", "Or press ⌘⇧D."), theme: "dark", len: 1.6, cut: "tv",
     vo: [["Or press Command, Shift, D.", 0.2]] },
-  { draw: shortcut, theme: "dark", len: 2.6, cut: "iris",
-    vo: [["Three fingers. Barely cardio.", 0.9]],
-    cam: (t) => camPath(t, [[0, 540, 540, 1], [2.6, 540, 520, 1.05]]) },
+  { draw: shortcut, theme: "dark", len: 2.2, cut: "iris",
+    cam: (t) => camPath(t, [[0, 540, 540, 1], [2.2, 540, 520, 1.05]]) },
   { draw: endCard, theme: "light", len: 4.0, cut: null,
     vo: [["NiteLite. Free, open source, and a little bit dramatic.", 0.3], ["Let there be night.", "next"]],
     cam: (t) => camPath(t, [[0, 540, 540, 1.04], [4.0, ...WIDE]]) },
