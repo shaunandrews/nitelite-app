@@ -3,6 +3,20 @@
     <channel>
         <title>NiteLite</title>
         <item>
+            <title>1.2</title>
+            <pubDate>Mon, 02 Nov 2026 20:27:36 -0500</pubDate>
+            <link>https://nitelite.space.fast</link>
+            <sparkle:version>58</sparkle:version>
+            <sparkle:shortVersionString>1.2</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+            <description><![CDATA[<ul>
+  <li>Open at Login: right-click the menu bar icon to have NiteLite start with your Mac.</li>
+  <li>Release notes, here and on the website.</li>
+</ul>
+]]></description>
+            <enclosure url="https://nitelite.space.fast/updates/NiteLite-1.2-58.zip" length="1432358" type="application/octet-stream" sparkle:edSignature="BGN/TD/GyFGqw9OaXbYU6b4HJvra5emG2PtaSL6BHnZjbEDqzF4KWgU+y0pwVA3GP4EIHoqC/tCSlWAP6jLCDQ=="/>
+        </item>
+        <item>
             <title>1.1</title>
             <pubDate>Wed, 28 Oct 2026 21:58:18 -0400</pubDate>
             <link>https://nitelite.space.fast</link>
