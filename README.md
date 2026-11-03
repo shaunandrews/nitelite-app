@@ -49,10 +49,10 @@ NITELITE_SIGN_IDENTITY="Your Cert Name" ./build.sh install
 List available identities with `security find-identity -v -p codesigning`.
 
 ### Updates
-NiteLite updates itself with Sparkle from `https://nitelite.space.fast/updates/appcast.xml`. To ship a release: commit, `./build.sh package`, `sf publish site`. Updates are signed with a key in the login keychain, so back it up. The full release flow, key backup and testing are in [docs/05-updates.md](docs/05-updates.md).
+NiteLite updates itself with Sparkle from `https://nitelite.space.fast/updates/appcast.xml`. To ship a release: bump the version, write `release-notes/<version>.html`, commit, `./build.sh package`, `sf publish site`. The notes show in the update window and in the site's "What's new" dialog. Updates are signed with a key in the login keychain, so back it up. The full release flow, key backup and testing are in [docs/05-updates.md](docs/05-updates.md).
 
-### Launch at login
-System Settings → General → Login Items → add NiteLite.
+### Open at login
+Right-click the menu bar icon and choose **Open at Login**. It uses `SMAppService`, so it shows up in System Settings → General → Login Items, and you can switch it off in either place.
 
 ## Website
 

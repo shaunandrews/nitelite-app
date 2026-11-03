@@ -18,22 +18,33 @@ NiteLite updates itself with [Sparkle 2](https://sparkle-project.org). The updat
 
 ## Shipping a release
 
-1. **Bump the version (optional).** Set `MARKETING_VERSION` in the Xcode project (both Debug and Release) to change the version people see. The build number takes care of itself.
-2. **Commit.** The build number is `git rev-list --count HEAD`. Sparkle compares build numbers, so a build made from uncommitted changes reuses the last commit's number and won't count as newer.
-3. **Package:**
+1. **Bump the version.** Set `MARKETING_VERSION` in the Xcode project (both Debug and Release). The build number takes care of itself.
+2. **Write the release notes** in `release-notes/<version>.html`: a plain HTML fragment, usually a short `<ul>` (see `release-notes/README.md`). `./build.sh package` stops if the file is missing. These notes show up in Sparkle's update window and in the site's "What's new" dialog.
+3. **Commit.** The build number is `git rev-list --count HEAD`. Sparkle compares build numbers, so a build made from uncommitted changes reuses the last commit's number and won't count as newer.
+4. **Package:**
    ```bash
    ./build.sh package
    ```
-   This builds Release, zips it to `dist/NiteLite.zip`, copies it to `site/NiteLite.zip` (the homepage download), and copies a versioned zip to `site/updates/NiteLite-<version>-<build>.zip`. Then it runs Sparkle's `generate_appcast` over `site/updates/` to add the new version to `appcast.xml` and sign it.
-4. **Publish:**
+   This builds Release, zips it to `dist/NiteLite.zip`, copies it to `site/NiteLite.zip` (the homepage download), and copies a versioned zip to `site/updates/NiteLite-<version>-<build>.zip`. It copies each version's release notes next to its zip, sets the version (JSON-LD) and download size (install dialog) in `site/index.html`, then runs Sparkle's `generate_appcast` over `site/updates/` to add the new version to `appcast.xml`, embed the notes, and sign it.
+5. **Commit the generated changes** (`site/updates/appcast.xml`, `site/index.html`).
+6. **Publish:**
    ```bash
    sf publish site
    ```
-5. **Check it's live:**
+7. **Check it's live:**
    ```bash
    curl -s https://nitelite.space.fast/updates/appcast.xml | grep -E "sparkle:(version|shortVersionString)"
    ```
-6. **Update the site copy** if the version or size changed: the hero text and the JSON-LD block in `site/index.html`.
+   Then open https://nitelite.space.fast, click **What's new** in the footer, and check the new version is at the top.
+
+## Release notes
+
+`release-notes/<version>.html` is the only place release notes live. Everything else reads them from the appcast:
+
+- **In the app:** `generate_appcast` embeds each notes file in that version's `<description>`, and Sparkle shows it in the update window.
+- **On the site:** the footer's **What's new** button opens a dialog that fetches `updates/appcast.xml` and lists every release, newest first, with its date. There's no separate copy to keep in sync.
+
+Edit an old version's notes and repackage, and the change reaches both places. `generate_appcast` drops an update's notes if its `.html` file is missing on a later run, so `build.sh` copies the notes for every zip in `site/updates/` each time. The copies are gitignored; the source is `release-notes/`.
 
 ## The signing key
 
@@ -68,6 +79,8 @@ The Sparkle tools (`generate_keys`, `generate_appcast`, `sign_update`) come with
 | `CURRENT_PROJECT_VERSION` | `build.sh` | Set to the git commit count on every build |
 | `site/updates/appcast.xml` | Committed | The feed. `generate_appcast` edits it in place |
 | `site/updates/*.zip` | Gitignored | Update archives, rebuilt by `./build.sh package` |
+| `release-notes/<version>.html` | Committed | Release notes, embedded in the appcast by `./build.sh package` |
+| `site/updates/*.html` | Gitignored | Copies of the release notes, named like each zip |
 
 ### Why library validation is off
 
@@ -121,4 +134,3 @@ build/SourcePackages/artifacts/sparkle/Sparkle/bin/sign_update --account nitelit
 - **Never republish a zip under the same name with different bytes.** The appcast signature belongs to the exact file. If a cache serves the old bytes, the update fails verification. Ship fixes as a new commit, which gives a new build number and a new file name.
 - **Snapshot publishes replace the whole site.** Zips that aren't in `site/updates/` locally (for example in a fresh checkout) disappear from the site. That's fine, since only the newest version matters, but run `./build.sh package` before every publish so the zip the appcast points at exists.
 - **No delta updates.** `--maximum-deltas 0` keeps `site/updates/` to full zips only. They're ~1.4 MB.
-- **Release notes:** none yet. To add them, put `NiteLite-<version>-<build>.html` (or `.md`) next to the zip before running `generate_appcast`. It gets embedded in the appcast and shown in the update window.

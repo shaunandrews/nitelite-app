@@ -96,8 +96,9 @@ private func performDarkModeToggle() {
 
 Shows menu with:
 1. **Animation Style** submenu (one item per `AnimationType`)
-2. **Check for Updates…**: activates the app, then asks Sparkle to check (see [05-updates.md](05-updates.md))
-3. **Quit NiteLite** option
+2. **Open at Login**: checked when `SMAppService.mainApp` is enabled. Toggling registers or unregisters it, and opens System Settings → Login Items if macOS wants approval first
+3. **Check for Updates…**: activates the app, then asks Sparkle to check (see [05-updates.md](05-updates.md))
+4. **Quit NiteLite** option
 
 Menu handling uses a temporary assignment pattern:
 ```swift

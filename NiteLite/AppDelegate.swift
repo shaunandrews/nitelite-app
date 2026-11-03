@@ -2,6 +2,7 @@ import Cocoa
 import SwiftUI
 import Carbon
 import Sparkle
+import ServiceManagement
 
 class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusItem: NSStatusItem?
@@ -124,6 +125,11 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         // Add separator
         menu.addItem(NSMenuItem.separator())
 
+        let loginItem = NSMenuItem(title: "Open at Login", action: #selector(toggleOpenAtLogin), keyEquivalent: "")
+        loginItem.target = self
+        loginItem.state = SMAppService.mainApp.status == .enabled ? .on : .off
+        menu.addItem(loginItem)
+
         let updatesItem = NSMenuItem(title: "Check for Updates…", action: #selector(checkForUpdates), keyEquivalent: "")
         updatesItem.target = self
         updatesItem.isEnabled = updaterController.updater.canCheckForUpdates
@@ -149,6 +155,23 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     @objc private func changeAnimationType(_ sender: NSMenuItem) {
         guard let animationType = sender.representedObject as? AnimationType else { return }
         AnimationPreferences.shared.animationType = animationType
+    }
+    
+    @objc private func toggleOpenAtLogin() {
+        let service = SMAppService.mainApp
+        do {
+            if service.status == .enabled {
+                try service.unregister()
+            } else {
+                try service.register()
+            }
+        } catch {
+            print("Open at Login failed: \(error)")
+        }
+        // macOS may want the user to switch it on in System Settings first
+        if service.status == .requiresApproval {
+            SMAppService.openSystemSettingsLoginItems()
+        }
     }
     
     @objc private func checkForUpdates() {

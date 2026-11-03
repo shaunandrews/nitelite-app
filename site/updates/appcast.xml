@@ -10,6 +10,10 @@
             <sparkle:shortVersionString>1.1</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
             <enclosure url="https://nitelite.space.fast/updates/NiteLite-1.1-54.zip" length="1431318" type="application/octet-stream" sparkle:edSignature="dm0Boz2twPfH7UsYTV/oIdeVacdjFxjFGfJMRBXN6zcTPL31iZHNoS/P4I8TTssCUX2/BNzh7EoM6Xu8XuNyAQ=="/>
+            <description><![CDATA[<ul>
+  <li>NiteLite now updates itself. It checks once a day, or right-click the menu bar icon and choose Check for Updates.</li>
+</ul>
+]]></description>
         </item>
     </channel>
 </rss>

@@ -29,7 +29,7 @@ open NiteLite.xcodeproj
 
 ### Core Components
 
-- **AppDelegate.swift** - Menubar lifecycle, status item, keyboard shortcut (⌘⇧D), coordinates toggle with animation
+- **AppDelegate.swift** - Menubar lifecycle, status item, keyboard shortcut (⌘⇧D), coordinates toggle with animation; right-click menu has Open at Login (`SMAppService.mainApp`) and Check for Updates (Sparkle)
 - **DarkModeManager.swift** - Three-tier fallback for dark mode toggle: AppleScript → osascript → shell defaults command
 - **OverlayAnimationWindow.swift** - Full-screen overlay animations with multi-monitor support, contains `AnimationType` enum and `AnimationPreferences` singleton
 
@@ -64,7 +64,7 @@ Every style goes through `toggleWhenCovered()`: cover eases in, the toggle fires
 
 ## Updates
 
-Sparkle 2 (Swift package) checks `https://nitelite.space.fast/updates/appcast.xml` (`SUFeedURL` in Info.plist). `./build.sh package` writes a versioned zip and regenerates the appcast with `generate_appcast`, signed by the EdDSA key in the login keychain (account `nitelite`); then `sf publish site`. The build number is `git rev-list --count HEAD`, so commit before packaging a release or it won't count as newer. `com.apple.security.cs.disable-library-validation` is required: Sparkle.framework keeps Sparkle's Team ID and an ad-hoc signed app can't load it otherwise. Full release flow, key backup and end-to-end test: `docs/05-updates.md`.
+Sparkle 2 (Swift package) checks `https://nitelite.space.fast/updates/appcast.xml` (`SUFeedURL` in Info.plist). Each version needs `release-notes/<version>.html` (an HTML fragment) or `./build.sh package` stops. It writes a versioned zip, copies the notes beside it, and regenerates the appcast with `generate_appcast`, signed by the EdDSA key in the login keychain (account `nitelite`); then `sf publish site`. The build number is `git rev-list --count HEAD`, so commit before packaging a release or it won't count as newer. `com.apple.security.cs.disable-library-validation` is required: Sparkle.framework keeps Sparkle's Team ID and an ad-hoc signed app can't load it otherwise. The site's "What's new" dialog reads the notes from the appcast, so there's no second copy. Full release flow, key backup and end-to-end test: `docs/05-updates.md`.
 
 ## Permission Requirements
 

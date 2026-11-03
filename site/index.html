@@ -217,6 +217,14 @@ dialog.film { width: min(36rem, calc(100% - 2rem), calc(100vh - 6rem)); padding:
 dialog.film video { display: block; width: 100%; aspect-ratio: 1; background: #000; }
 dialog.film form { position: absolute; top: 0.75rem; right: 0.75rem; margin: 0; }
 dialog.film form button { border-color: #f4f4f1; color: #f4f4f1; background: rgba(0, 0, 0, 0.5); }
+/* Release notes, read from the Sparkle appcast */
+dialog.notes { max-height: min(40rem, calc(100% - 3rem)); overflow: auto; }
+.releases article + article { margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid var(--line); }
+.releases h3 { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin: 0 0 0.5rem; font-size: 1rem; font-weight: 600; letter-spacing: -0.01em; }
+.releases time { color: var(--muted); font-size: 0.8125rem; font-weight: 400; }
+.releases ul { margin: 0; padding-left: 1.1rem; }
+.releases li { margin-bottom: 0.4rem; padding-left: 0.2rem; font-size: 0.9375rem; }
+.releases p { margin: 0; }
 kbd { font: 500 0.85em var(--body); padding: 0.05em 0.4em; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; }
 
 /* The cut that masks the page, exactly like the app's overlay */
@@ -381,7 +389,7 @@ kbd { font: 500 0.85em var(--body); padding: 0.05em 0.4em; border: 1px solid var
 </main>
 
 <footer class="rail">
-  <span>Free and open source · macOS 13 or later · <button class="linkish" type="button" id="how">How to install</button> · <button class="linkish" type="button" id="watch">Watch the film</button></span>
+  <span>Free and open source · macOS 13 or later · <button class="linkish" type="button" id="how">How to install</button> · <button class="linkish" type="button" id="watch">Watch the film</button> · <button class="linkish" type="button" id="news">What's new</button></span>
   <span><a href="https://github.com/shaunandrews/nitelite-app">Source on GitHub</a> · Made by <a href="https://shaunandrews.com">Shaun Andrews</a></span>
 </footer>
 
@@ -394,6 +402,12 @@ kbd { font: 500 0.85em var(--body); padding: 0.05em 0.4em; border: 1px solid var
     <li>When asked, let NiteLite control System Events. That's how it flips the Dark Mode setting.</li>
   </ol>
   <p>Then press <kbd>⌘</kbd> <kbd>⇧</kbd> <kbd>D</kbd> anywhere, or click the menu bar icon. Right-click it to pick a cut.</p>
+  <form method="dialog"><button>Done</button></form>
+</dialog>
+
+<dialog class="notes" id="notes" aria-labelledby="notes-title">
+  <h2 id="notes-title">What's new</h2>
+  <div class="releases"><p>Loading…</p></div>
   <form method="dialog"><button>Done</button></form>
 </dialog>
 
@@ -699,6 +713,27 @@ kbd { font: 500 0.85em var(--body); padding: 0.05em 0.4em; border: 1px solid var
   document.getElementById("watch").addEventListener("click", () => { film.showModal(); video.currentTime = 0; video.play().catch(() => {}); });
   film.addEventListener("close", () => video.pause());
   film.addEventListener("click", (e) => { if (e.target === film) film.close(); });
+
+  // What's new: every release in the appcast the app updates from, newest first
+  const notes = document.getElementById("notes"), releases = notes.querySelector(".releases");
+  document.getElementById("news").addEventListener("click", async () => {
+    notes.showModal();
+    if (releases.dataset.loaded) return;
+    try {
+      const res = await fetch("updates/appcast.xml", { cache: "no-cache" });
+      const xml = new DOMParser().parseFromString(await res.text(), "application/xml");
+      const SP = "http://www.andymatuschak.org/xml-namespaces/sparkle";
+      const tag = (item, name) => item.getElementsByTagNameNS(SP, name)[0]?.textContent ?? "";
+      const items = [...xml.querySelectorAll("item")]
+        .map((item) => ({ build: +tag(item, "version"), version: tag(item, "shortVersionString"), date: new Date(item.querySelector("pubDate")?.textContent), html: item.querySelector("description")?.textContent ?? "" }))
+        .sort((a, b) => b.build - a.build);
+      if (!items.length) throw new Error("empty appcast");
+      releases.innerHTML = items.map((r) => `<article><h3>NiteLite ${r.version} <time datetime="${r.date.toLocaleDateString("en-CA")}">${r.date.toLocaleDateString("en", { month: "long", day: "numeric", year: "numeric" })}</time></h3>${r.html}</article>`).join("");
+      releases.dataset.loaded = "1";
+    } catch {
+      releases.innerHTML = "<p>Couldn't load the release notes. Try again in a&nbsp;moment.</p>";
+    }
+  });
 })();
 </script>
 </body>

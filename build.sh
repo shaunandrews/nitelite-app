@@ -6,7 +6,8 @@
 #   ./build.sh release    Release build → dist/NiteLite.app
 #   ./build.sh install    Release build, then install to /Applications and launch
 #   ./build.sh package    Release build → dist/NiteLite.zip, copied into site/ for download,
-#                         plus site/updates/ (versioned zip + Sparkle appcast.xml)
+#                         plus site/updates/ (versioned zip + Sparkle appcast.xml).
+#                         Needs release-notes/<version>.html for the current version.
 #   ./build.sh clean      Remove build/ and dist/
 #
 # Signing: builds are ad-hoc signed by default, which means macOS asks for
@@ -93,13 +94,27 @@ case "${1:-run}" in
         release
         ;;
     package)
+        version=$(grep -m1 "MARKETING_VERSION = " "$PROJECT/project.pbxproj" | sed -E 's/.*= (.*);/\1/')
+        notes="release-notes/$version.html"
+        if [[ ! -f "$notes" ]]; then
+            echo "Write $notes first: what's new in $version (see release-notes/README.md)"
+            exit 1
+        fi
         release
         ditto -c -k --keepParent "$DIST_DIR/$APP_NAME.app" "$DIST_DIR/$APP_NAME.zip"
         cp "$DIST_DIR/$APP_NAME.zip" "site/$APP_NAME.zip"
         echo "Packaged: $DIST_DIR/$APP_NAME.zip (copied to site/)"
-        version=$(defaults read "$PWD/$DIST_DIR/$APP_NAME.app/Contents/Info" CFBundleShortVersionString)
         mkdir -p "$UPDATES_DIR"
         cp "$DIST_DIR/$APP_NAME.zip" "$UPDATES_DIR/$APP_NAME-$version-$BUILD_NUMBER.zip"
+        # Notes named like each zip get embedded as that update's notes. generate_appcast
+        # drops an update's notes when its file is missing, so copy them for every zip.
+        for zip in "$UPDATES_DIR"/*.zip; do
+            v=$(basename "$zip" .zip); v=${v#"$APP_NAME-"}; v=${v%-*}
+            [[ -f "release-notes/$v.html" ]] && cp "release-notes/$v.html" "${zip%.zip}.html"
+        done
+        sed -i '' -E "s/\"softwareVersion\":\"[^\"]*\"/\"softwareVersion\":\"$version\"/" site/index.html
+        mb=$(stat -f%z "$DIST_DIR/$APP_NAME.zip" | awk '{ printf "%.1f", $1 / 1000000 }')
+        sed -i '' -E "s/\([0-9.]+ MB\)/($mb MB)/" site/index.html
         "$SPARKLE_BIN/generate_appcast" --account nitelite --download-url-prefix "$UPDATES_URL" \
             --maximum-deltas 0 --link "https://nitelite.space.fast" "$UPDATES_DIR"
         echo "Appcast: $UPDATES_DIR/appcast.xml ($version, build $BUILD_NUMBER)"
