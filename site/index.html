@@ -797,6 +797,23 @@ button.item:hover, :host([open="yes"]) .parent { background: var(--color-mac-acc
     });
   });
 })();
+// "Click the icon" sits centred under the menu bar's NiteLite icon, wherever the bar puts it.
+(() => {
+  const place = () => document.querySelectorAll(".scene").forEach((scene) => {
+    const hint = scene.querySelector(".click-hint");
+    const icon = scene.querySelector("c-menu-bar")?.shadowRoot?.querySelector(".nl");
+    if (!hint || !icon) return;
+    const s = scene.getBoundingClientRect(), i = icon.getBoundingClientRect();
+    if (!i.width) return;
+    hint.style.right = "auto";
+    hint.style.left = `${i.left + i.width / 2 - s.left}px`;
+    hint.style.translate = "-50% 0";
+  });
+  const ro = new ResizeObserver(place);
+  document.querySelectorAll(".scene").forEach((s) => ro.observe(s));
+  addEventListener("load", place);
+  document.fonts?.ready.then(place);
+})();
 </script>
 <script>
 /* NiteLite page engine.
