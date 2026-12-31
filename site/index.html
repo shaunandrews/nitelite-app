@@ -146,7 +146,7 @@ html, body { background: var(--color-paper); color: var(--color-ink); transition
 body { font: 400 var(--text-body)/1.5 var(--font-body); }
 .page { max-width: 1440px; margin: 0 auto; padding: 0 var(--space-16); }
 .linkbtn { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
-h1, h2 { font-family: var(--font-display); font-weight: 700; letter-spacing: -0.04em; line-height: 0.98; margin: 0; }
+h1, h2 { font-family: var(--font-display); font-weight: 700; letter-spacing: -0.04em; line-height: 0.98; margin: 0; text-wrap: balance; }
 h2 { font-size: var(--text-heading); letter-spacing: -0.03em; line-height: 1.05; }
 p { margin: 0; }
 .muted { color: var(--color-muted); }
@@ -1006,7 +1006,7 @@ button.item:hover, :host([open="yes"]) .parent { background: var(--color-mac-acc
       const login = r.querySelector(".login");
       if (login) login.setAttribute("aria-checked", String(m.getAttribute("login") === "on"));
     });
-    all("[data-headline]").forEach((h) => (h.textContent = dark ? "Let there be light." : "Let there be night."));
+    all("[data-headline]").forEach((h) => (h.textContent = dark ? "Let there be\u00a0light." : "Let there be\u00a0night."));
     all("[data-mode-label]").forEach((h) => (h.textContent = dark ? "Light Mode" : "Dark Mode"));
     all("[data-cut-play]").forEach((b) => {
       const n = b.dataset.cutPlay;
