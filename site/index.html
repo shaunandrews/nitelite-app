@@ -27,7 +27,7 @@
   // Pick the theme before paint so the page never flashes the wrong mode
   try {
     const saved = localStorage.getItem("nitelite-theme");
-    if (saved) document.documentElement.dataset.theme = saved;
+    document.documentElement.dataset.theme = saved || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
   } catch (e) {}
   // Favicon shows the menu bar icon for the current mode: sun in light, moon in dark
   const t = document.documentElement.dataset.theme;
@@ -41,455 +41,801 @@
 ]}
 </script>
 <style>
-:root {
-  --neon: #ccff00;            /* the one accent; swap here */
-  --paper: #fafaf8;
-  --ink: #0b0b0b;
-  --muted: #6b6b6b;
-  --line: #d9d9d6;
-  --glow: none;
-  --body: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
-  --display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
-  color-scheme: light;
-}
+:root{
+  --color-neon:#ccff00;
+  --color-paper:#fafaf8;
+  --color-ink:#0b0b0b;
+  --color-muted:#6b6b6b;
+  --color-line:#d9d9d6;
+  --color-night:#111111;
+  --color-night-ink:#f4f4f1;
+  --color-night-muted:#8e8e8a;
+  --color-night-line:#2c2c2a;
+  --color-black:#000000;
+  --color-mac-bar:rgba(246, 246, 246, 0.86);
+  --color-mac-bar-dark:rgba(30, 30, 30, 0.8);
+  --color-mac-surface:rgba(240, 240, 240, 0.96);
+  --color-mac-surface-dark:rgba(44, 44, 46, 0.96);
+  --color-mac-text:#1d1d1f;
+  --color-mac-text-dark:#f5f5f7;
+  --color-mac-dim:#8a8a8e;
+  --color-mac-sep:rgba(0, 0, 0, 0.1);
+  --color-mac-sep-dark:rgba(255, 255, 255, 0.12);
+  --color-mac-accent:#0a64d8;
+  --color-mac-accent-dark:#0a6cff;
+  --color-mac-button:#ffffff;
+  --color-mac-button-dark:#5b5b60;
+  --color-mac-window:#ffffff;
+  --color-mac-window-dark:#1e1e1e;
+  --color-mac-sidebar:#f2f2f4;
+  --color-mac-sidebar-dark:#262628;
+  --color-mac-close:#ff5f57;
+  --color-mac-minimize:#febc2e;
+  --color-mac-zoom:#28c840;
+  --color-code-key:#9b2393;
+  --color-code-key-dark:#fc5fa3;
+  --color-code-str:#c41a16;
+  --color-code-str-dark:#fc6a5d;
+  --color-code-com:#5d6c79;
+  --color-code-com-dark:#7f8c98;
+  --text-mega:128px;
+  --text-display:80px;
+  --text-heading:36px;
+  --text-title:20px;
+  --text-body:17px;
+  --text-small:15px;
+  --text-caption:13px;
+  --text-mac:13px;
+  --text-mac-small:11px;
+  --font-body:-apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+  --font-display:-apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+  --font-mono:"SF Mono", ui-monospace, Menlo, monospace;
+  --space-1:4px;
+  --space-2:8px;
+  --space-3:12px;
+  --space-4:16px;
+  --space-5:20px;
+  --space-6:24px;
+  --space-8:32px;
+  --space-12:48px;
+  --space-16:64px;
+  --space-24:96px;
+  --space-32:128px;
+  --radius-1:4px;
+  --radius-2:10px;
+  --radius-3:16px;
+  --radius-menu:7px;
+  --radius-dialog:12px;
+  --radius-pill:999px;
+  --shadow-menu:0 0 0 0.5px rgba(0,0,0,0.18), 0 10px 30px rgba(0,0,0,0.22);
+  --shadow-dialog:0 0 0 0.5px rgba(0,0,0,0.2), 0 22px 60px rgba(0,0,0,0.35);
+  --shadow-window:0 0 0 0.5px rgba(0,0,0,0.16), 0 18px 50px rgba(0,0,0,0.18);
+  --motion-fast:150ms ease-out;
+  --motion-control:320ms cubic-bezier(0.5, 0, 0.3, 1);
+  --motion-repaint-settle:400ms}
+/* Dark Mode swaps the paper and ink, and the macOS colours */
 :root[data-theme="dark"] {
-  --paper: #111111; --ink: #f4f4f1; --muted: #8e8e8a; --line: #2c2c2a;
-  --glow: drop-shadow(0 0 6px var(--neon)) drop-shadow(0 0 18px color-mix(in srgb, var(--neon) 55%, transparent));
-  color-scheme: dark;
+  --color-paper: var(--color-night);
+  --color-ink: var(--color-night-ink);
+  --color-muted: var(--color-night-muted);
+  --color-line: var(--color-night-line);
+  --color-mac-bar: var(--color-mac-bar-dark);
+  --color-mac-surface: var(--color-mac-surface-dark);
+  --color-mac-text: var(--color-mac-text-dark);
+  --color-mac-sep: var(--color-mac-sep-dark);
+  --color-mac-accent: var(--color-mac-accent-dark);
+  --color-mac-button: var(--color-mac-button-dark);
+  --color-mac-window: var(--color-mac-window-dark);
+  --color-mac-sidebar: var(--color-mac-sidebar-dark);
+  --color-code-key: var(--color-code-key-dark);
+  --color-code-str: var(--color-code-str-dark);
+  --color-code-com: var(--color-code-com-dark);
+  --iris-blade: #2c2c29;
+  --iris-blade-line: #a3a39e;
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --paper: #111111; --ink: #f4f4f1; --muted: #8e8e8a; --line: #2c2c2a;
-    --glow: drop-shadow(0 0 6px var(--neon)) drop-shadow(0 0 18px color-mix(in srgb, var(--neon) 55%, transparent));
-    color-scheme: dark;
-  }
-}
-
 *, *::before, *::after { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; }
-body {
-  min-height: 100svh;
-  display: grid;
-  grid-template-rows: auto 1fr auto;
-  background: var(--paper);
-  color: var(--ink);
-  font: 400 1rem/1.5 var(--body);
-  -webkit-font-smoothing: antialiased;
-  overflow: hidden;
-}
+html, body { margin: 0; }
+body { background: var(--color-paper); color: var(--color-ink); font: 400 var(--text-body)/1.5 var(--font-body); -webkit-font-smoothing: antialiased; }
 a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
 button { font: inherit; color: inherit; }
-:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 4px; }
-/* No orphaned last words: pretty wrapping where supported, plus &nbsp; between the last two words of each sentence as a fallback */
-p, li { text-wrap: pretty; }
-h1, h2 { text-wrap: balance; }
+:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 4px; border-radius: 4px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-/* Top and bottom rails */
-.rail { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: clamp(0.9rem, 2.6vh, 1.6rem) clamp(1rem, 4vw, 2.5rem); font-size: 0.875rem; }
-.brand { display: flex; align-items: center; gap: 0.5rem; font-weight: 600; letter-spacing: -0.01em; text-decoration: none; }
-/* The menu bar icon: sun in light mode, moon in dark */
-.brand svg { width: 1.1rem; height: 1.1rem; fill: currentColor; }
-.brand .moon-icon { display: none; }
-:root[data-theme="dark"] .brand .sun-icon { display: none; }
-:root[data-theme="dark"] .brand .moon-icon { display: block; }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .brand .sun-icon { display: none; }
-  :root:not([data-theme="light"]) .brand .moon-icon { display: block; }
+/* Page */
+html, body { background: var(--color-paper); color: var(--color-ink); transition: background 300ms, color 300ms; }
+body { font: 400 var(--text-body)/1.5 var(--font-body); }
+.page { max-width: 1440px; margin: 0 auto; padding: 0 var(--space-16); }
+.linkbtn { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+h1, h2 { font-family: var(--font-display); font-weight: 700; letter-spacing: -0.04em; line-height: 0.98; margin: 0; }
+h2 { font-size: var(--text-heading); letter-spacing: -0.03em; line-height: 1.05; }
+p { margin: 0; }
+.muted { color: var(--color-muted); }
+.phone { display: none !important; }
+.flow { display: flex; flex-direction: column; }
+section { padding: var(--space-24) 0; border-top: 1px solid var(--color-line); }
+
+/* Header */
+header { display: flex; align-items: center; justify-content: space-between; height: 80px; }
+.wordmark { font-weight: 600; font-size: 17px; text-decoration: none; letter-spacing: -0.01em; display: inline-flex; align-items: center; min-height: 44px; }
+nav { display: flex; gap: var(--space-8); font-size: var(--text-small); }
+nav .linkbtn, nav a { text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; }
+nav .linkbtn:hover, nav a:hover { text-decoration: underline; }
+
+/* Hero */
+.hero { display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--space-8); align-items: center; padding: var(--space-12) 0 var(--space-24); }
+.hero-copy { grid-column: 1 / span 5; display: flex; flex-direction: column; gap: var(--space-8); }
+.hero h1 { font-size: 104px; }
+.benefit { font-size: 24px; line-height: 1.35; letter-spacing: -0.01em; }
+.toggle { display: inline-flex; align-items: center; gap: var(--space-4); min-height: 72px; padding: 0; border: 0; background: none; color: var(--color-ink); font: 600 var(--text-title)/1.2 var(--font-body); text-align: left; cursor: pointer; align-self: flex-start; }
+.toggle c-keycap { --k: 64px; transition: translate 120ms ease-out; }
+.toggle:hover c-keycap { translate: 0 -2px; }
+.toggle:hover .tlabel b { text-decoration: underline; text-underline-offset: 4px; }
+.tlabel { display: flex; flex-direction: column; gap: var(--space-1); }
+.tlabel b { font-weight: 600; white-space: nowrap; }
+.tlabel small { font: 400 var(--text-small)/1.3 var(--font-body); color: var(--color-muted); }
+.hero-scene { grid-column: 6 / span 7; justify-self: end; width: 100%; max-width: 780px; }
+
+.scene { position: relative; height: 580px; border-radius: var(--radius-3); overflow: hidden; background: var(--color-line); transition: background 300ms; }
+.bar-clip { position: relative; z-index: 3; display: flex; justify-content: flex-end; overflow: hidden; }
+.bar-clip c-menu-bar { flex: 1 0 auto; }
+.click-hint { position: absolute; top: 36px; right: 214px; z-index: 3; font-size: var(--text-caption); line-height: 1.2; white-space: nowrap; }
+.click-hint::before { content: ""; position: absolute; left: 50%; top: -6px; translate: -50% 0; width: 1px; height: 5px; background: var(--color-ink); }
+.w-browser { position: absolute; left: 32px; top: 64px; width: 470px; height: 440px; z-index: 1; }
+.w-code { position: absolute; right: 28px; top: 178px; width: 450px; height: 340px; z-index: 2; }
+.preview { height: 100%; display: grid; place-items: center; background: var(--color-mac-sidebar); transition: background 300ms; }
+
+.code { height: 100%; margin: 0; padding: var(--space-4) var(--space-5); font: 13px/1.7 var(--font-mono); color: var(--color-mac-text); background: var(--color-mac-window); overflow: hidden; white-space: pre; transition: background 300ms, color 300ms; }
+.code .k { color: var(--color-code-key); }
+.code .s { color: var(--color-code-str); }
+.code .c { color: var(--color-code-com); }
+.code .ln { display: inline-block; width: 28px; color: var(--color-muted); }
+
+/* Cuts */
+.s-cuts h2 { margin-bottom: var(--space-12); }
+.cuts { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--space-8); }
+.cut { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); padding: 0; border: 0; background: none; color: var(--color-ink); font: inherit; text-align: left; cursor: pointer; }
+.cut-art { display: block; margin-bottom: var(--space-4); transition: translate 120ms ease-out; }
+.cut c-cut-drawing { height: 200px; display: block; }
+.cut:hover .cut-art { translate: 0 -2px; }
+.cut-text { display: flex; flex-direction: column; gap: var(--space-2); }
+.cut-name { font-size: var(--text-title); font-weight: 600; line-height: 1.2; }
+.cut-name::after { content: ""; display: block; width: 24px; height: 3px; margin-top: var(--space-2); background: transparent; }
+.cut.is-current .cut-name::after { background: var(--color-neon); }
+.cut-what { font-size: var(--text-small); color: var(--color-muted); }
+.cuts-note { margin-top: var(--space-12); font-size: var(--text-small); }
+
+/* Two columns */
+.two { display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--space-8); align-items: center; }
+.menu-demo { grid-column: 1 / span 8; }
+.menu-copy { grid-column: 9 / span 4; }
+.desk-band { position: relative; width: 640px; max-width: 100%; height: 220px; background: var(--color-line); border-radius: var(--radius-3); transition: background 300ms; }
+.desk-band c-menu-bar { border-radius: var(--radius-3) var(--radius-3) 0 0; overflow: hidden; }
+.desk-band c-nitelite-menu { position: absolute; top: 30px; left: 366px; }
+.facts { list-style: none; margin: var(--space-8) 0 0; padding: 0; }
+.facts li { padding: var(--space-4) 0; border-top: 1px solid var(--color-line); }
+.facts li:last-child { border-bottom: 1px solid var(--color-line); }
+.facts li c-keycap { vertical-align: middle; margin: 0 var(--space-1); }
+
+.film-poster { grid-column: 1 / span 6; }
+.film-poster c-film-poster { width: min(560px, 100%); display: block; }
+.film-copy { grid-column: 7 / span 6; display: flex; flex-direction: column; gap: var(--space-6); align-items: flex-start; }
+.film-copy p { font-size: var(--text-title); line-height: 1.45; }
+.film-copy .linkbtn { font-size: var(--text-body); font-weight: 600; min-height: 44px; }
+
+/* Install */
+.s-install { display: flex; flex-direction: column; gap: var(--space-8); }
+.s-install .dl-line { display: none; font-size: var(--text-title); font-weight: 600; }
+.s-install.open .dl-line { display: block; }
+.then { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
+
+footer { border-top: 1px solid var(--color-line); padding: var(--space-8) 0 var(--space-12); font-size: var(--text-small); color: var(--color-muted); display: flex; gap: var(--space-3); align-items: center; flex-wrap: wrap; }
+footer a, footer .linkbtn { color: var(--color-ink); }
+
+/* Narrower desktop windows */
+@media (max-width: 1240px) {
+  .hero { grid-template-columns: 1fr; }
+  .hero-copy, .hero-scene { grid-column: 1 / -1; }
+  .hero-scene { justify-self: stretch; max-width: none; }
+  .cuts { grid-template-columns: repeat(3, 1fr); row-gap: var(--space-12); }
+  .two { grid-template-columns: 1fr; gap: var(--space-12); }
+  .two > * { grid-column: 1 / -1 !important; }
 }
-.download { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.55rem 0.95rem; background: var(--neon); color: #0b0b0b; font-weight: 600; text-decoration: none; border-radius: 999px; box-shadow: inset 0 0 0 1px rgba(11, 11, 11, 0.85); white-space: nowrap; filter: var(--glow); }
-.download:hover { box-shadow: inset 0 0 0 2px #0b0b0b; }
-.download svg { width: 16px; height: 16px; }
-footer.rail { color: var(--muted); font-size: 0.8125rem; }
-.linkish { background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 1px; color: inherit; }
-
-/* Centre stage */
-main { display: grid; place-content: center; justify-items: center; gap: clamp(1rem, 3.4vh, 2.2rem); padding: 0 1rem; text-align: center; min-height: 0; }
-h1 { font-family: var(--display); font-weight: 700; font-size: clamp(2.5rem, min(9vw, 9vh), 5.75rem); line-height: 1; letter-spacing: -0.045em; margin: 0; }
-.lede { margin: -0.4rem 0 0; max-width: 28em; color: var(--muted); font-size: clamp(0.9375rem, 1.9vh, 1.0625rem); }
-
-/* The control: line drawings, one neon part. data-on="true" is light mode (open, on). */
-.stage { --h: clamp(150px, 30vh, 250px); height: var(--h); display: grid; place-items: center; color: var(--ink); }
-.ctl { height: var(--h); padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; border-radius: 12px; color: inherit; }
-.ctl[hidden] { display: none; }
-.ctl svg { display: block; height: 100%; width: auto; overflow: visible; }
-.ctl svg * { vector-effect: non-scaling-stroke; }
-.ctl:not([hidden]) { animation: arrive 260ms cubic-bezier(0.2, 0.9, 0.3, 1); }
-@keyframes arrive { from { opacity: 0; transform: translateY(6px); } }
-.ink { stroke: currentColor; stroke-width: 1.75; fill: none; stroke-linecap: round; stroke-linejoin: round; }
-.thin { stroke-width: 1; }
-.paper { fill: var(--paper); }
-.solid { fill: currentColor; }
-.neon { fill: var(--neon); filter: var(--glow); transition: opacity 240ms, transform 240ms; }
-.spin { transform-box: fill-box; transform-origin: center; }
-.fillbox { transform-box: fill-box; }
-
-/* Iris: the aperture closes. Blades stay dark in both modes, so shut looks shut. */
-.iris { --blade: #0b0b0b; --blade-line: var(--paper); }
-:root[data-theme="dark"] .iris { --blade: #1e1e1e; --blade-line: #4a4a47; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .iris { --blade: #1e1e1e; --blade-line: #4a4a47; } }
-.iris .neon { filter: none; }
-.iris .blades { fill: var(--blade); }
-.iris .aperture { transition: transform 420ms cubic-bezier(0.6, 0, 0.3, 1); }
-[data-on="false"] .iris .aperture { transform: rotate(70deg) scale(0.06); }
-
-/* Wipe: slide switch */
-.wipe .knob { transition: transform 240ms cubic-bezier(0.3, 1.4, 0.5, 1); transform: translateX(84px); }
-[data-on="false"] .wipe .knob { transform: none; }
-.wipe .track-on { transition: opacity 200ms; }
-[data-on="false"] .wipe .track-on { opacity: 0; }
-
-/* Old TV: the knob clunks between ON and OFF */
-.tv .knob { transition: transform 300ms cubic-bezier(0.5, 1.9, 0.5, 1); transform: rotate(45deg); }
-[data-on="false"] .tv .knob { transform: rotate(-45deg); }
-[data-on="false"] .tv .neon { opacity: 0; }
-
-/* Blinds: slats tilt shut */
-.blinds .slat { transform-origin: center; transition: transform 320ms cubic-bezier(0.5, 0, 0.3, 1); transform: scaleY(0.22); }
-[data-on="false"] .blinds .slat { transform: scaleY(0.74); }  /* closed, with slivers of night between */
-
-/* Curtains: yank the rope, the curtains draw */
-.curtain .left, .curtain .right { transition: transform 520ms cubic-bezier(0.5, 1.2, 0.5, 1); transform: scaleX(0.28); }
-.curtain .left { transform-origin: left; } .curtain .right { transform-origin: right; }
-[data-on="false"] .curtain .left, [data-on="false"] .curtain .right { transform: scaleX(0.955); }  /* a moonlit gap down the middle */
-.curtain .rope.yank { animation: yank 420ms cubic-bezier(0.3, 1.6, 0.5, 1); }
-@keyframes yank { 35% { transform: translateY(16px); } }
-
-/* The sky in the little windows: day fades to night through a neon dusk,
-   the sun sets as the moon rises, clouds drift, stars come out */
-.sky-night { fill: #0b0b0b; }
-.sky-day { transition: opacity 1200ms ease-in-out; }
-[data-on="false"] .sky-day { opacity: 0; }
-.sky-dusk { opacity: 0; transition: opacity 450ms ease-out; }
-.dusk .sky-dusk { opacity: 1; }
-.stars { opacity: 0; fill: #f4f4f1; transition: opacity 900ms ease-in 400ms; }
-[data-on="false"] .stars { opacity: 1; }
-.celestial { transition: transform 1400ms cubic-bezier(0.45, 0, 0.25, 1); }
-.sun { transform: none; }
-[data-on="false"] .sun { transform: translateY(var(--sink)); }
-.moon { fill: #f4f4f1; transform: translateY(var(--sink)); transition-delay: 0ms; }
-[data-on="false"] .moon { transform: none; transition-delay: 300ms; }
-.cloud { fill: #fff; stroke: #0b0b0b; stroke-width: 1; transition: fill 1200ms, stroke 1200ms; animation: drift var(--drift) ease-in-out infinite alternate; transform-box: fill-box; }
-[data-on="false"] .cloud { fill: #1d1d1d; stroke: #3d3d3a; }
-@keyframes drift { from { translate: -18px 0; } to { translate: 22px 0; } }
-@media (prefers-reduced-motion: reduce) { .cloud { animation: none; } .celestial, .sky-day, .stars { transition: none; } }
-
-/* How it switches */
-/* The drawing and the control that picks it are one unit */
-.rig { display: grid; justify-items: center; gap: 1.1rem; }
-.cuts { border: 0; margin: 0; padding: 0; display: grid; justify-items: center; gap: 0.6rem; min-width: 0; }
-.hint { margin: 0; font-size: 0.75rem; color: var(--muted); }
-
-/* Segmented control: one track, and a thumb that glides to the chosen cut */
-.seg { position: relative; display: flex; padding: 4px; border: 1px solid var(--ink); border-radius: 999px; }
-.seg label { position: relative; z-index: 1; }
-.seg input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
-.seg label span { display: block; padding: 0.45rem 0.9rem; border-radius: 999px; font-size: 0.8125rem; font-weight: 500; white-space: nowrap; transition: color 260ms; }
-.seg input:hover + span { text-decoration: underline; text-underline-offset: 0.25em; text-decoration-thickness: 1px; }
-.seg input:checked + span { color: var(--paper); text-decoration: none; }
-.seg input:focus-visible + span { outline: 2px solid var(--neon); outline-offset: -2px; }
-.seg .thumb {
-  position: absolute; top: 4px; bottom: 4px; left: 0; width: 0;
-  border-radius: 999px; background: var(--ink);
-  transition: transform 380ms cubic-bezier(0.32, 1.25, 0.5, 1), width 380ms cubic-bezier(0.32, 1.25, 0.5, 1);
+@media (max-width: 860px) {
+  .page { padding: 0 var(--space-8); }
+  .hero h1 { font-size: 72px; }
+  .w-code { display: none; }
+  .w-browser { right: 32px; width: auto; }
+  .click-hint { right: 190px; }
+  .cuts { grid-template-columns: repeat(2, 1fr); }
+  .desk-band { width: 100%; }
+  .desk-band c-nitelite-menu { left: auto; right: 16px; }
 }
-.seg.still .thumb { transition: none; }
-@media (max-width: 26rem) { .seg label span { padding: 0.42rem 0.6rem; font-size: 0.75rem; } }
 
-/* Why it's useful */
-.benefits { list-style: none; margin: 0.4rem 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 1.25rem 2.5rem; max-width: 60rem; text-align: left; }
-.benefits li { flex: 1 1 15rem; max-width: 18rem; padding-top: 0.75rem; border-top: 1px solid var(--line); }
-.benefits h2 { margin: 0; font-size: 0.9375rem; font-weight: 600; letter-spacing: -0.01em; }
-.benefits p { margin: 0.25rem 0 0; font-size: 0.875rem; line-height: 1.45; color: var(--muted); }
+/* Phone */
+@media (max-width: 640px) {
+  .desk { display: none !important; }
+  span.phone { display: inline !important; }
+  p.phone, c-download.phone, pre.phone { display: block !important; }
+  .page { padding: 0 var(--space-5); }
+  section { padding: var(--space-12) 0; display: flex; flex-direction: column; gap: var(--space-6); }
+  header { height: 64px; }
+  header .linkbtn { min-width: 44px; justify-content: flex-end; }
 
-/* Install steps */
-dialog { width: min(30rem, calc(100% - 2rem)); padding: 1.75rem; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); color: var(--ink); box-shadow: 0 30px 80px -24px rgba(0, 0, 0, 0.45); }
-dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
-dialog h2 { font-family: var(--display); font-weight: 700; font-size: 1.75rem; letter-spacing: -0.035em; line-height: 1.1; margin: 0 0 1rem; }
-dialog ol { margin: 0; padding-left: 1.2rem; }
-dialog li { margin-bottom: 0.7rem; padding-left: 0.3rem; }
-dialog li::marker { font-weight: 700; }
-dialog p { color: var(--muted); font-size: 0.9375rem; margin: 1rem 0 0; }
-dialog form { margin-top: 1.25rem; text-align: right; }
-dialog form button { padding: 0.45rem 1rem; border: 1px solid var(--ink); border-radius: 999px; background: none; cursor: pointer; font-weight: 500; }
-/* The film */
-dialog.film { width: min(36rem, calc(100% - 2rem), calc(100vh - 6rem)); padding: 0; border: 0; background: #000; overflow: hidden; }
-dialog.film video { display: block; width: 100%; aspect-ratio: 1; background: #000; }
-dialog.film form { position: absolute; top: 0.75rem; right: 0.75rem; margin: 0; }
-dialog.film form button { border-color: #f4f4f1; color: #f4f4f1; background: rgba(0, 0, 0, 0.5); }
-/* Release notes, read from the Sparkle appcast */
-dialog.notes { max-height: min(40rem, calc(100% - 3rem)); overflow: auto; }
-.releases article + article { margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid var(--line); }
-.releases h3 { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin: 0 0 0.5rem; font-size: 1rem; font-weight: 600; letter-spacing: -0.01em; }
-.releases time { color: var(--muted); font-size: 0.8125rem; font-weight: 400; }
-.releases ul { margin: 0; padding-left: 1.1rem; }
-.releases li { margin-bottom: 0.4rem; padding-left: 0.2rem; font-size: 0.9375rem; }
-.releases p { margin: 0; }
-kbd { font: 500 0.85em var(--body); padding: 0.05em 0.4em; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; }
+  .hero { display: flex; flex-direction: column; gap: var(--space-6); padding: var(--space-4) 0 var(--space-12); }
+  .hero-copy { display: contents; }
+  .hero h1 { font-size: 52px; }
+  .benefit { font-size: var(--text-body); line-height: 1.45; letter-spacing: 0; }
+  .hero-scene { margin-top: var(--space-2); }
+  .scene { height: 300px; }
+  .bar-clip c-menu-bar { flex: 0 0 auto; width: 640px; }
+  .w-browser { left: 16px; right: 16px; top: 50px; width: auto; height: 230px; }
+  .code { padding: var(--space-3) var(--space-4); font-size: 12px; line-height: 1.6; }
+  .hero-phone { display: flex !important; flex-direction: column; gap: var(--space-6); }
+  .ptoggle { width: 100%; height: 56px; border: 0; border-radius: var(--radius-pill); background: var(--color-ink); color: var(--color-paper); font: 600 var(--text-body)/1.2 var(--font-body); cursor: pointer; transition: background 300ms, color 300ms; }
+  .press { display: flex; align-items: center; gap: var(--space-3); font-size: var(--text-small); color: var(--color-muted); }
+  .share-wrap { display: flex; flex-direction: column; gap: var(--space-3); margin-top: var(--space-4); }
+  .share { width: 100%; height: 56px; border: 0; border-radius: var(--radius-pill); background: var(--color-neon); color: var(--color-black); font: 600 var(--text-body)/1.2 var(--font-body); cursor: pointer; }
+  .share-note { font-size: var(--text-small); color: var(--color-muted); }
 
-/* The cut that masks the page, exactly like the app's overlay */
-#mask { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 100; }
+  .s-film { order: 1; }
+  .s-cuts { order: 2; }
+  .s-menu { order: 3; }
+  .s-install { order: 4; }
 
-@media (max-height: 560px) { .lede { display: none; } }
-/* Small screens: keep only the benefit headlines, then drop them on very short ones */
-@media (max-height: 760px), (max-width: 48rem) and (max-height: 900px) {
-  .benefits { gap: 0.25rem 1.25rem; text-align: center; }
-  .benefits p { display: none; }
-  .benefits h2 { font-size: 0.875rem; font-weight: 500; color: var(--muted); }
-  .benefits li { flex: 0 0 auto; max-width: none; border: 0; padding: 0; }
+  .s-cuts h2 { margin-bottom: 0; }
+  .cuts { display: flex; flex-direction: column; gap: 0; }
+  .cut { display: grid; grid-template-columns: 96px 1fr; align-items: center; gap: var(--space-4); min-height: 112px; padding: var(--space-4) 0; border-top: 1px solid var(--color-line); width: 100%; }
+  .cut:last-child { border-bottom: 1px solid var(--color-line); }
+  .cut-art { width: 96px; height: 80px; margin: 0; display: flex; justify-content: center; align-items: center; overflow: hidden; }
+  .cut c-cut-drawing { height: 80px; }
+  .cut c-cut-drawing[cut="wipe"] { height: 54px; }
+  .cut-text { gap: var(--space-1); }
+  .cut-name { font-size: var(--text-body); }
+  .cut-what { line-height: 1.4; }
+
+  .two { display: flex; flex-direction: column; gap: var(--space-6); }
+  .menu-copy { display: flex; flex-direction: column; gap: var(--space-6); }
+  .band { height: 200px; border-radius: var(--radius-3); background: var(--color-line); display: flex !important; align-items: center; justify-content: center; overflow: hidden; transition: background 300ms; }
+  .film-copy { gap: var(--space-6); }
+  .film-copy p { font-size: var(--text-body); line-height: 1.5; }
+
+  .s-install { gap: var(--space-6); }
+  .s-install .dl-line { line-height: 1.3; }
+
+  footer { padding: var(--space-4) 0 var(--space-12); flex-direction: column; align-items: stretch; gap: 0; }
+  footer > * { min-height: 44px; display: flex; align-items: center; }
 }
-@media (max-width: 40rem) and (max-height: 760px) { .stage { --h: clamp(130px, 26vh, 250px); } .lede { display: none; } }
-@media (max-height: 600px) { .benefits { display: none; } }
+
 </style>
 </head>
 <body>
-<header class="rail">
-  <a class="brand" href="/">
-    <svg class="sun-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.6"/><path fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" d="M12 1.8v2.4M12 19.8v2.4M1.8 12h2.4M19.8 12h2.4M4.8 4.8l1.7 1.7M17.5 17.5l1.7 1.7M4.8 19.2l1.7-1.7M17.5 6.5l1.7-1.7"/></svg>
-    <svg class="moon-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 14.9A8.9 8.9 0 0 1 9.1 3.4a9 9 0 1 0 11.5 11.5Z"/></svg>
-    NiteLite
-  </a>
-  <a class="download" href="NiteLite.zip" download>
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0-5-5m5 5 5-5M4 20h16"/></svg>
-    Download for Mac
-  </a>
-</header>
+<div class="page">
+  <header>
+    <a class="wordmark" href="/">NiteLite</a>
+    <nav aria-label="Site">
+      <button class="linkbtn desk" data-film>Watch the film</button>
+      <button class="linkbtn" data-news>What's new</button>
+      <a class="desk" href="https://github.com/shaunandrews/nitelite-app">GitHub</a>
+    </nav>
+  </header>
 
-<main>
-  <h1 id="headline">Let there be night.</h1>
-  <p class="lede">NiteLite is a free menu bar app that switches your Mac between Light and Dark Mode, with a film cut in&nbsp;between.</p>
+  <main class="flow">
+    <div class="hero">
+      <div class="hero-copy">
+        <h1 data-headline>Let there be&#160;night.</h1>
+        <p class="benefit">Check your work in Light and Dark Mode in a second. NiteLite flips your whole Mac from the menu bar, and hides the messy redraw behind a film&#160;cut.</p>
+        <button class="toggle desk" data-toggle>
+          <c-keycap size="lg"></c-keycap>
+          <span class="tlabel"><b>Switch to <span data-mode-label>Dark Mode</span></b><small>Click, or press D on this page</small></span>
+        </button>
+        <c-download class="desk" layout="stack"></c-download>
+      </div>
+      <div class="hero-scene">
+        <div class="scene">
+          <div class="bar-clip"><c-menu-bar app="Xcode" icon="sun" clock="Thu Dec 31  9:41 AM"></c-menu-bar></div>
+          <span class="click-hint desk" aria-hidden="true">Click the icon</span>
+          <c-mac-window class="w-browser" title="AppDelegate.swift">
+<pre class="code desk"><span class="ln">1</span><span class="k">let</span> menu = NSMenu()
+<span class="ln">2</span>menu.autoenablesItems = <span class="k">false</span>
+<span class="ln">3</span>
+<span class="ln">4</span><span class="k">let</span> loginItem = NSMenuItem(
+<span class="ln">5</span>    title: <span class="s">"Open at Login"</span>,
+<span class="ln">6</span>    action: <span class="k">#selector</span>(toggleOpenAtLogin),
+<span class="ln">7</span>    keyEquivalent: <span class="s">""</span>)
+<span class="ln">8</span>menu.addItem(loginItem)
+<span class="ln">9</span>
+<span class="ln">10</span><span class="c">// Add the quit item</span>
+<span class="ln">11</span><span class="k">let</span> quitItem = NSMenuItem(
+<span class="ln">12</span>    title: <span class="s">"Quit NiteLite"</span>,
+<span class="ln">13</span>    action: <span class="k">#selector</span>(quitApplication),
+<span class="ln">14</span>    keyEquivalent: <span class="s">"q"</span>)
+<span class="ln">15</span>menu.addItem(quitItem)</pre>
+<pre class="code phone"><span class="k">let</span> menu = NSMenu()
 
-  <div class="rig">
-    <div class="stage" id="stage" data-on="true">
-      <!-- Iris: a lens -->
-      <button class="ctl iris" type="button" role="switch" aria-checked="true" data-cut="iris" aria-label="Lens aperture">
-        <svg viewBox="-110 -110 220 220" aria-hidden="true">
-          <defs>
-            <mask id="m-iris"><circle r="64" fill="#fff"/><polygon class="aperture spin" fill="#000" points="44.0,0.0 22.0,38.1 -22.0,38.1 -44.0,0.0 -22.0,-38.1 22.0,-38.1"/></mask>
-            <clipPath id="c-iris"><circle r="64"/></clipPath>
-          </defs>
-          <circle class="ink" r="104"/>
-          <circle class="ink thin" r="94" stroke-dasharray="1 5"/>
-          <circle class="ink" r="82"/>
-          <circle class="neon" r="64"/>
-          <g clip-path="url(#c-iris)">
-            <circle class="blades" r="64" mask="url(#m-iris)"/>
-            <g class="aperture spin ink thin" style="stroke: var(--blade-line)"><line x1="44.0" y1="0.0" x2="-141.8" y2="353.2"/><line x1="22.0" y1="38.1" x2="-376.8" y2="53.8"/><line x1="-22.0" y1="38.1" x2="-235.0" y2="-299.4"/><line x1="-44.0" y1="0.0" x2="141.8" y2="-353.2"/><line x1="-22.0" y1="-38.1" x2="376.8" y2="-53.8"/><line x1="22.0" y1="-38.1" x2="235.0" y2="299.4"/></g>
-          </g>
-          <circle class="ink" r="64"/>
-        </svg>
-      </button>
-
-      <!-- Wipe: a slide switch -->
-      <button class="ctl wipe" type="button" role="switch" aria-checked="true" data-cut="wipe" aria-label="Slide switch" hidden>
-        <svg viewBox="0 0 260 150" aria-hidden="true">
-          <rect class="ink paper" x="4" y="4" width="252" height="142" rx="16"/>
-          <circle class="ink thin" cx="24" cy="75" r="4"/><circle class="ink thin" cx="236" cy="75" r="4"/>
-          <text x="70" y="32" font-size="11" font-weight="600" letter-spacing="1" text-anchor="middle" fill="currentColor" font-family="-apple-system, system-ui">OFF</text>
-          <text x="190" y="32" font-size="11" font-weight="600" letter-spacing="1" text-anchor="middle" fill="currentColor" font-family="-apple-system, system-ui">ON</text>
-          <rect class="neon track-on" x="45" y="46" width="170" height="60" rx="30"/>
-          <rect class="ink" x="45" y="46" width="170" height="60" rx="30"/>
-          <g class="knob"><rect class="ink paper" x="50" y="51" width="76" height="50" rx="25"/><path class="ink thin" d="M80 64v24M88 64v24M96 64v24"/></g>
-        </svg>
-      </button>
-
-      <!-- Old TV: a power knob -->
-      <button class="ctl tv" type="button" role="switch" aria-checked="true" data-cut="tv" aria-label="TV power knob" hidden>
-        <svg viewBox="-130 -130 260 260" aria-hidden="true">
-          <circle class="ink" r="118"/>
-          <text x="-72" y="-70" font-size="12" font-weight="600" letter-spacing="1" text-anchor="middle" fill="currentColor" font-family="-apple-system, system-ui">OFF</text>
-          <text x="72" y="-70" font-size="12" font-weight="600" letter-spacing="1" text-anchor="middle" fill="currentColor" font-family="-apple-system, system-ui">ON</text>
-          <path class="ink" d="M-62 -62l8 8M62 -62l-8 8"/>
-          <circle class="ink thin" cx="0" cy="100" r="6"/>
-          <circle class="neon" cx="0" cy="100" r="6"/>
-          <g class="knob spin">
-            <circle class="ink paper" r="84"/>
-            <circle class="ink thin" r="76" stroke-dasharray="2 5"/>
-            <circle class="ink" r="62"/>
-            <line class="ink" x1="0" y1="-58" x2="0" y2="-26" style="stroke-width: 5"/>
-            <circle class="ink thin" r="10"/>
-          </g>
-        </svg>
-      </button>
-
-      <!-- Blinds: a window with venetian blinds -->
-      <button class="ctl blinds" type="button" role="switch" aria-checked="true" data-cut="blinds" aria-label="Window blinds" hidden>
-        <svg viewBox="0 0 200 260" aria-hidden="true">
-          <rect class="ink paper" x="14" y="14" width="172" height="232" rx="4"/>
-          <defs>
-            <clipPath id="sky-blinds"><rect x="24" y="24" width="152" height="212"/></clipPath>
-            <linearGradient id="day-blinds" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eeffb8"/><stop offset="1" stop-color="#fbfdf4"/></linearGradient>
-            <linearGradient id="dusk-blinds" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--neon)" stop-opacity="0"/><stop offset="1" stop-color="var(--neon)" stop-opacity="0.85"/></linearGradient>
-          </defs>
-          <g clip-path="url(#sky-blinds)" style="--sink: 190px">
-            <rect class="sky-night" x="24" y="24" width="152" height="212"/>
-            <rect class="sky-day" x="24" y="24" width="152" height="212" fill="url(#day-blinds)"/>
-            <rect class="sky-dusk" x="24" y="98" width="152" height="138" fill="url(#dusk-blinds)"/>
-            <g class="stars"><circle cx="40" cy="40" r="1"/><circle cx="60" cy="52" r="0.8"/><circle cx="98" cy="36" r="1.2"/><circle cx="150" cy="48" r="0.8"/><circle cx="120" cy="120" r="0.9"/><circle cx="46" cy="140" r="1"/><circle cx="160" cy="96" r="1"/></g>
-            <circle class="neon sun celestial" cx="128" cy="78" r="18"/>
-            <path class="moon celestial" d="M76.5 57.0a13 13 0 1 0 8.5 22.8a10.4 10.4 0 1 1 -8.5 -22.8z"/>
-            <g class="clouds"><path class="cloud c1" style="--drift:26s" d="M36 116m0 0c-1-6 6-9 10-6c2-6 12-6 13 1c5-1 8 3 7 7h-31c-3 0-3-2 1-2z" transform="scale(1.1)" transform-origin="36 116"/><path class="cloud c2" style="--drift:34s" d="M96 170m0 0c-1-6 6-9 10-6c2-6 12-6 13 1c5-1 8 3 7 7h-31c-3 0-3-2 1-2z" transform="scale(0.9)" transform-origin="96 170"/></g>
-          </g>
-          <rect class="ink thin" x="24" y="24" width="152" height="212"/>
-          <g class="ink thin paper"><rect class="slat fillbox" x="26" y="38" width="148" height="17"/><rect class="slat fillbox" x="26" y="56.6" width="148" height="17"/><rect class="slat fillbox" x="26" y="75.2" width="148" height="17"/><rect class="slat fillbox" x="26" y="93.8" width="148" height="17"/><rect class="slat fillbox" x="26" y="112.4" width="148" height="17"/><rect class="slat fillbox" x="26" y="131" width="148" height="17"/><rect class="slat fillbox" x="26" y="149.6" width="148" height="17"/><rect class="slat fillbox" x="26" y="168.2" width="148" height="17"/><rect class="slat fillbox" x="26" y="186.8" width="148" height="17"/><rect class="slat fillbox" x="26" y="205.4" width="148" height="17"/><rect class="slat fillbox" x="26" y="219" width="148" height="17"/></g>
-          <rect class="ink paper" x="18" y="22" width="164" height="12" rx="2"/>
-          <path class="ink thin" d="M166 34v162"/>
-          <rect class="ink paper" x="161" y="194" width="10" height="26" rx="5"/>
-        </svg>
-      </button>
-
-      <!-- Curtains: a window and a rope -->
-      <button class="ctl curtain" type="button" role="switch" aria-checked="true" data-cut="curtain" aria-label="Curtain rope" hidden>
-        <svg viewBox="0 0 220 260" aria-hidden="true">
-          <defs><pattern id="p-folds" width="12" height="10" patternUnits="userSpaceOnUse"><rect width="12" height="10" style="fill: var(--paper)"/><path d="M6 0v10" stroke="currentColor" stroke-width="1"/></pattern></defs>
-          <defs>
-            <clipPath id="sky-curtain"><rect x="42" y="38" width="136" height="192"/></clipPath>
-            <linearGradient id="day-curtain" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eeffb8"/><stop offset="1" stop-color="#fbfdf4"/></linearGradient>
-            <linearGradient id="dusk-curtain" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--neon)" stop-opacity="0"/><stop offset="1" stop-color="var(--neon)" stop-opacity="0.85"/></linearGradient>
-          </defs>
-          <g clip-path="url(#sky-curtain)" style="--sink: 180px">
-            <rect class="sky-night" x="42" y="38" width="136" height="192"/>
-            <rect class="sky-day" x="42" y="38" width="136" height="192" fill="url(#day-curtain)"/>
-            <rect class="sky-dusk" x="42" y="105" width="136" height="125" fill="url(#dusk-curtain)"/>
-            <g class="stars"><circle cx="56" cy="52" r="1"/><circle cx="104" cy="48" r="0.8"/><circle cx="160" cy="58" r="1"/><circle cx="70" cy="110" r="0.9"/><circle cx="150" cy="120" r="1.1"/><circle cx="120" cy="70" r="0.8"/></g>
-            <circle class="neon sun celestial" cx="136" cy="86" r="16"/>
-            <path class="moon celestial" d="M86.2 68.0a12 12 0 1 0 7.8 21.0a9.6 9.6 0 1 1 -7.8 -21.0z"/>
-            <g class="clouds"><path class="cloud c1" style="--drift:28s" d="M52 128m0 0c-1-6 6-9 10-6c2-6 12-6 13 1c5-1 8 3 7 7h-31c-3 0-3-2 1-2z" transform="scale(1)" transform-origin="52 128"/><path class="cloud c2" style="--drift:36s" d="M110 170m0 0c-1-6 6-9 10-6c2-6 12-6 13 1c5-1 8 3 7 7h-31c-3 0-3-2 1-2z" transform="scale(0.85)" transform-origin="110 170"/></g>
-          </g>
-          <rect class="ink" x="42" y="38" width="136" height="192"/>
-          <path class="ink thin" d="M110 38v192M42 134h136"/>
-          <rect class="left fillbox" x="16" y="26" width="96" height="220" fill="url(#p-folds)" stroke="currentColor" stroke-width="1.75"/>
-          <rect class="right fillbox" x="108" y="26" width="96" height="220" fill="url(#p-folds)" stroke="currentColor" stroke-width="1.75"/>
-          <path class="ink" d="M8 22h204"/>
-          <circle class="ink paper" cx="8" cy="22" r="5"/><circle class="ink paper" cx="212" cy="22" r="5"/>
-          <g class="rope"><path class="ink thin" d="M204 24v170"/><path class="neon" d="M204 192c-8 0-11 8-11 16 0 9 5 18 11 18s11-9 11-18c0-8-3-16-11-16z"/><path class="ink thin" d="M204 192c-8 0-11 8-11 16 0 9 5 18 11 18s11-9 11-18c0-8-3-16-11-16z"/></g>
-        </svg>
-      </button>
+<span class="k">let</span> loginItem = NSMenuItem(
+    title: <span class="s">"Open at Login"</span>,
+    action: <span class="k">#selector</span>(
+        toggleOpenAtLogin),
+    keyEquivalent: <span class="s">""</span>)
+menu.addItem(loginItem)</pre>
+          </c-mac-window>
+          <c-mac-window class="w-code desk" title="Preview"><div class="preview"><c-nitelite-menu cut="iris" open="yes" login="on"></c-nitelite-menu></div></c-mac-window>
+        </div>
+      </div>
+      <div class="phone hero-phone">
+        <button class="ptoggle" data-toggle data-keep-label>Try it: switch to <span data-mode-label>Dark Mode</span></button>
+        <p class="press">On your Mac, press <c-keycap size="sm"></c-keycap></p>
+        <div class="share-wrap">
+          <button class="share" data-share><span data-share-label>Send this to your Mac</span></button>
+          <p class="share-note">NiteLite is a free Mac app for macOS 13 or&#160;later.</p>
+        </div>
+      </div>
     </div>
 
-    <fieldset class="cuts">
-      <legend class="sr-only">Pick a cut</legend>
-      <div class="seg" id="seg">
-        <span class="thumb" aria-hidden="true"></span>
-        <label><input type="radio" name="cut" value="iris" checked><span>Iris</span></label>
-        <label><input type="radio" name="cut" value="wipe"><span>Wipe</span></label>
-        <label><input type="radio" name="cut" value="tv"><span>Old TV</span></label>
-        <label><input type="radio" name="cut" value="blinds"><span>Blinds</span></label>
-        <label><input type="radio" name="cut" value="curtain"><span>Curtains</span></label>
+    <section class="s-cuts" aria-labelledby="cuts-h">
+      <h2 id="cuts-h">Pick a cut. Each one&#160;plays.</h2>
+      <div class="cuts">
+        <button class="cut" data-cut-play="iris"><span class="cut-art"><c-cut-drawing cut="iris" on="true"></c-cut-drawing></span><span class="cut-text"><span class="cut-name">Iris</span><span class="cut-what">Closes to a point, like an old&#160;film.</span></span></button>
+        <button class="cut" data-cut-play="wipe"><span class="cut-art"><c-cut-drawing cut="wipe" on="true"></c-cut-drawing></span><span class="cut-text"><span class="cut-name">Wipe</span><span class="cut-what">A black band sweeps&#160;across.</span></span></button>
+        <button class="cut" data-cut-play="tv"><span class="cut-art"><c-cut-drawing cut="tv" on="true"></c-cut-drawing></span><span class="cut-text"><span class="cut-name">Old TV</span><span class="cut-what">Squeezes to a line, then a&#160;dot.</span></span></button>
+        <button class="cut" data-cut-play="blinds"><span class="cut-art"><c-cut-drawing cut="blinds" on="true"></c-cut-drawing></span><span class="cut-text"><span class="cut-name">Blinds</span><span class="cut-what">Slats slide shut, one by&#160;one.</span></span></button>
+        <button class="cut" data-cut-play="curtain"><span class="cut-art"><c-cut-drawing cut="curtain" on="true"></c-cut-drawing></span><span class="cut-text"><span class="cut-name">Curtains</span><span class="cut-what">Velvet draws in from both&#160;sides.</span></span></button>
       </div>
-      <p class="hint">Pick a cut, then click the drawing to&nbsp;switch.</p>
-    </fieldset>
+      <p class="cuts-note muted desk">In the app, right-click the menu bar icon to pick one. It remembers your&#160;choice.</p>
+    </section>
+
+    <section class="s-menu" aria-labelledby="menu-h">
+      <div class="two">
+        <div class="menu-demo desk">
+          <div class="desk-band">
+            <c-menu-bar app="Finder" icon="sun" open="yes" clock="Thu Dec 31  9:41 AM"></c-menu-bar>
+            <c-nitelite-menu cut="iris" open="yes" login="on"></c-nitelite-menu>
+          </div>
+        </div>
+        <div class="menu-copy">
+          <h2 id="menu-h">It lives in the menu&#160;bar</h2>
+          <div class="band phone"><c-nitelite-menu cut="iris" open="no" login="on"></c-nitelite-menu></div>
+          <p class="phone">Right-click the icon to pick a cut, open at login or check for&#160;updates.</p>
+          <ul class="facts desk">
+            <li>Click the icon, or press <c-keycap size="sm"></c-keycap> from any&#160;app.</li>
+            <li>Moon in Dark Mode, sun in&#160;Light.</li>
+            <li>Follows you when you switch in System Settings or Control&#160;Center.</li>
+            <li>Open at Login, and it updates&#160;itself.</li>
+            <li>No window, no Dock&#160;icon.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="s-film" aria-labelledby="film-h">
+      <div class="two">
+        <div class="film-poster"><c-film-poster src="film-poster.jpg" title="Watch the film"></c-film-poster></div>
+        <div class="film-copy">
+          <h2 id="film-h">A cut, not a&#160;flicker</h2>
+          <p>Switching modes makes every app redraw, and you see the flash. NiteLite covers the screen first, flips the setting, then holds on black for 400 ms while your apps catch&#160;up.</p>
+          <p class="desk">The whole switch takes about a second. The 38-second film shows it&#160;off.</p>
+          <button class="linkbtn desk" data-film>Watch the film</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="s-install" data-install aria-labelledby="install-h">
+      <h2 id="install-h"><span class="desk">Install it in a&#160;minute</span><span class="phone">On your Mac&#160;already?</span></h2>
+      <c-download class="phone" layout="stack"></c-download>
+      <p class="dl-line">NiteLite.zip is downloading. Here's what happens&#160;next.</p>
+      <c-install-steps layout="row"></c-install-steps>
+      <p class="then desk">Then press <c-keycap size="sm"></c-keycap> anywhere, or click the menu bar&#160;icon.</p>
+    </section>
+  </main>
+
+  <footer>
+    <span>Made by&#160;<a href="https://shaunandrews.com">Shaun Andrews</a></span><span class="dot desk" aria-hidden="true">·</span>
+    <a href="https://github.com/shaunandrews/nitelite-app">Source on GitHub</a><span class="dot desk" aria-hidden="true">·</span>
+    <span>GPL-3.0</span><span class="dot desk" aria-hidden="true">·</span>
+    <button class="linkbtn desk" data-news>What's new</button>
+  </footer>
+</div>
+
+<template id="c-cut-drawing" data-props='{"cut":"iris|wipe|tv|blinds|curtain","on":"true|false"}'>
+<style>
+:host { display: inline-block; height: 240px; color: var(--color-ink); --blade: var(--iris-blade, #0b0b0b); --blade-line: var(--iris-blade-line, var(--color-paper)); }
+.d { height: 100%; display: grid; place-items: center; }
+svg { display: none; height: 100%; width: auto; overflow: visible; }
+svg * { vector-effect: non-scaling-stroke; }
+:host([cut="iris"]) svg.iris, :host([cut="wipe"]) svg.wipe, :host([cut="tv"]) svg.tv, :host([cut="blinds"]) svg.blinds, :host([cut="curtain"]) svg.curtain { display: block; }
+.ink { stroke: currentColor; stroke-width: 1.75; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.thin { stroke-width: 1; }
+.paper, .paperfill { fill: var(--color-paper); }
+.foldline { stroke: currentColor; stroke-width: 1; }
+.left, .right { stroke: currentColor; }
+.lbl { fill: currentColor; font-family: var(--font-body); }
+.neon { fill: var(--color-neon); transition: opacity 240ms; }
+.spin { transform-box: fill-box; transform-origin: center; }
+/* Iris */
+.blades { fill: var(--blade); }
+.bladeline { stroke: var(--blade-line); }
+.aperture { transition: transform 420ms cubic-bezier(0.6, 0, 0.3, 1); }
+:host([on="false"]) .aperture { transform: rotate(70deg) scale(0.2); }
+/* Wipe */
+.wipe .knob { transition: transform 240ms cubic-bezier(0.3, 1.4, 0.5, 1); transform: translateX(84px); }
+:host([on="false"]) .wipe .knob { transform: none; }
+.track-on { transition: opacity 200ms; }
+:host([on="false"]) .track-on { opacity: 0; }
+/* Old TV */
+.tv .knob { transition: transform 300ms cubic-bezier(0.5, 1.9, 0.5, 1); transform: rotate(45deg); }
+:host([on="false"]) .tv .knob { transform: rotate(-45deg); }
+:host([on="false"]) .lamp { opacity: 0; }
+/* Blinds */
+.slat { transform-box: fill-box; transform-origin: center; transition: transform 320ms cubic-bezier(0.5, 0, 0.3, 1); transform: scaleY(0.22); }
+:host([on="false"]) .slat { transform: scaleY(0.74); }
+/* Curtains */
+.left, .right { transform-box: fill-box; transition: transform 520ms cubic-bezier(0.5, 1.2, 0.5, 1); transform: scaleX(0.28); }
+.left { transform-origin: left; } .right { transform-origin: right; }
+:host([on="false"]) .left, :host([on="false"]) .right { transform: scaleX(0.955); }
+/* Sky in the little windows */
+.sinkb { --sink: 190px; } .sinkc { --sink: 180px; }
+.sky-night { fill: #0b0b0b; }
+.sky-day { transition: opacity 1200ms ease-in-out; }
+:host([on="false"]) .sky-day { opacity: 0; }
+.stars { opacity: 0; fill: #f4f4f1; transition: opacity 900ms ease-in 400ms; }
+:host([on="false"]) .stars { opacity: 1; }
+.celestial { transition: transform 1400ms cubic-bezier(0.45, 0, 0.25, 1); }
+:host([on="false"]) .sun { transform: translateY(var(--sink)); }
+.moon { fill: #f4f4f1; transform: translateY(var(--sink)); }
+:host([on="false"]) .moon { transform: none; transition-delay: 300ms; }
+@media (prefers-reduced-motion: reduce) { .celestial, .sky-day, .stars, .aperture, .knob, .slat, .left, .right { transition: none; } }
+</style>
+<div class="d">
+  <svg class="iris" viewBox="-110 -110 220 220" aria-hidden="true">
+    <defs>
+      <mask id="m-iris"><circle r="64" fill="#fff"/><polygon class="aperture spin" fill="#000" points="44.0,0.0 22.0,38.1 -22.0,38.1 -44.0,0.0 -22.0,-38.1 22.0,-38.1"/></mask>
+      <clipPath id="c-iris"><circle r="64"/></clipPath>
+    </defs>
+    <circle class="ink" r="104"/>
+    <circle class="ink thin" r="94" stroke-dasharray="1 5"/>
+    <circle class="ink" r="82"/>
+    <circle class="neon" r="64"/>
+    <g clip-path="url(#c-iris)">
+      <circle class="blades" r="64" mask="url(#m-iris)"/>
+      <g class="aperture spin ink thin bladeline"><line x1="44.0" y1="0.0" x2="-141.8" y2="353.2"/><line x1="22.0" y1="38.1" x2="-376.8" y2="53.8"/><line x1="-22.0" y1="38.1" x2="-235.0" y2="-299.4"/><line x1="-44.0" y1="0.0" x2="141.8" y2="-353.2"/><line x1="-22.0" y1="-38.1" x2="376.8" y2="-53.8"/><line x1="22.0" y1="-38.1" x2="235.0" y2="299.4"/></g>
+    </g>
+    <circle class="ink" r="64"/>
+  </svg>
+  <svg class="wipe" viewBox="0 0 260 150" aria-hidden="true">
+    <rect class="ink paper" x="4" y="4" width="252" height="142" rx="16"/>
+    <circle class="ink thin" cx="24" cy="75" r="4"/><circle class="ink thin" cx="236" cy="75" r="4"/>
+    <text x="70" y="32" font-size="11" font-weight="600" letter-spacing="1" text-anchor="middle" class="lbl">OFF</text>
+    <text x="190" y="32" font-size="11" font-weight="600" letter-spacing="1" text-anchor="middle" class="lbl">ON</text>
+    <rect class="neon track-on" x="45" y="46" width="170" height="60" rx="30"/>
+    <rect class="ink" x="45" y="46" width="170" height="60" rx="30"/>
+    <g class="knob"><rect class="ink paper" x="50" y="51" width="76" height="50" rx="25"/><path class="ink thin" d="M80 64v24M88 64v24M96 64v24"/></g>
+  </svg>
+  <svg class="tv" viewBox="-130 -130 260 260" aria-hidden="true">
+    <circle class="ink" r="118"/>
+    <text x="-72" y="-70" font-size="12" font-weight="600" letter-spacing="1" text-anchor="middle" class="lbl">OFF</text>
+    <text x="72" y="-70" font-size="12" font-weight="600" letter-spacing="1" text-anchor="middle" class="lbl">ON</text>
+    <path class="ink" d="M-62 -62l8 8M62 -62l-8 8"/>
+    <circle class="ink thin" cx="0" cy="100" r="6"/>
+    <circle class="neon lamp" cx="0" cy="100" r="6"/>
+    <g class="knob spin">
+      <circle class="ink paper" r="84"/>
+      <circle class="ink thin" r="76" stroke-dasharray="2 5"/>
+      <circle class="ink" r="62"/>
+      <line class="ink" x1="0" y1="-58" x2="0" y2="-26" stroke-width="5"/>
+      <circle class="ink thin" r="10"/>
+    </g>
+  </svg>
+  <svg class="blinds" viewBox="0 0 200 260" aria-hidden="true">
+    <rect class="ink paper" x="14" y="14" width="172" height="232" rx="4"/>
+    <defs>
+      <clipPath id="sky-blinds"><rect x="24" y="24" width="152" height="212"/></clipPath>
+      <linearGradient id="day-blinds" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eeffb8"/><stop offset="1" stop-color="#fbfdf4"/></linearGradient>
+    </defs>
+    <g clip-path="url(#sky-blinds)" class="sinkb">
+      <rect class="sky-night" x="24" y="24" width="152" height="212"/>
+      <rect class="sky-day" x="24" y="24" width="152" height="212" fill="url(#day-blinds)"/>
+      <g class="stars"><circle cx="40" cy="40" r="1"/><circle cx="60" cy="52" r="0.8"/><circle cx="98" cy="36" r="1.2"/><circle cx="150" cy="48" r="0.8"/><circle cx="120" cy="120" r="0.9"/><circle cx="46" cy="140" r="1"/><circle cx="160" cy="96" r="1"/></g>
+      <circle class="neon sun celestial" cx="128" cy="78" r="18"/>
+      <path class="moon celestial" d="M76.5 57.0a13 13 0 1 0 8.5 22.8a10.4 10.4 0 1 1 -8.5 -22.8z"/>
+    </g>
+    <rect class="ink thin" x="24" y="24" width="152" height="212"/>
+    <g class="ink thin paper"><rect class="slat" x="26" y="38" width="148" height="17"/><rect class="slat" x="26" y="56.6" width="148" height="17"/><rect class="slat" x="26" y="75.2" width="148" height="17"/><rect class="slat" x="26" y="93.8" width="148" height="17"/><rect class="slat" x="26" y="112.4" width="148" height="17"/><rect class="slat" x="26" y="131" width="148" height="17"/><rect class="slat" x="26" y="149.6" width="148" height="17"/><rect class="slat" x="26" y="168.2" width="148" height="17"/><rect class="slat" x="26" y="186.8" width="148" height="17"/><rect class="slat" x="26" y="205.4" width="148" height="17"/><rect class="slat" x="26" y="219" width="148" height="17"/></g>
+    <rect class="ink paper" x="18" y="22" width="164" height="12" rx="2"/>
+    <path class="ink thin" d="M166 34v162"/>
+    <rect class="ink paper" x="161" y="194" width="10" height="26" rx="5"/>
+  </svg>
+  <svg class="curtain" viewBox="0 0 220 260" aria-hidden="true">
+    <defs>
+      <pattern id="p-folds" width="12" height="10" patternUnits="userSpaceOnUse"><rect width="12" height="10" class="paperfill"/><path d="M6 0v10" class="foldline"/></pattern>
+      <clipPath id="sky-curtain"><rect x="42" y="38" width="136" height="192"/></clipPath>
+      <linearGradient id="day-curtain" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eeffb8"/><stop offset="1" stop-color="#fbfdf4"/></linearGradient>
+    </defs>
+    <g clip-path="url(#sky-curtain)" class="sinkc">
+      <rect class="sky-night" x="42" y="38" width="136" height="192"/>
+      <rect class="sky-day" x="42" y="38" width="136" height="192" fill="url(#day-curtain)"/>
+      <g class="stars"><circle cx="56" cy="52" r="1"/><circle cx="104" cy="48" r="0.8"/><circle cx="160" cy="58" r="1"/><circle cx="70" cy="110" r="0.9"/><circle cx="150" cy="120" r="1.1"/><circle cx="120" cy="70" r="0.8"/></g>
+      <circle class="neon sun celestial" cx="136" cy="86" r="16"/>
+      <path class="moon celestial" d="M86.2 68.0a12 12 0 1 0 7.8 21.0a9.6 9.6 0 1 1 -7.8 -21.0z"/>
+    </g>
+    <rect class="ink" x="42" y="38" width="136" height="192"/>
+    <path class="ink thin" d="M110 38v192M42 134h136"/>
+    <rect class="left" x="16" y="26" width="96" height="220" fill="url(#p-folds)" stroke-width="1.75"/>
+    <rect class="right" x="108" y="26" width="96" height="220" fill="url(#p-folds)" stroke-width="1.75"/>
+    <path class="ink" d="M8 22h204"/>
+    <circle class="ink paper" cx="8" cy="22" r="5"/><circle class="ink paper" cx="212" cy="22" r="5"/>
+    <g class="rope"><path class="ink thin" d="M204 24v170"/><path class="neon" d="M204 192c-8 0-11 8-11 16 0 9 5 18 11 18s11-9 11-18c0-8-3-16-11-16z"/><path class="ink thin" d="M204 192c-8 0-11 8-11 16 0 9 5 18 11 18s11-9 11-18c0-8-3-16-11-16z"/></g>
+  </svg>
+</div>
+</template>
+<template id="c-download" data-props='{"label":"Download for Mac","layout":"stack|row|center"}'>
+<style>
+:host { display: inline-block; }
+.dl { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-4); font-family: var(--font-body); color: var(--color-ink); }
+:host([layout="row"]) .dl { flex-direction: row; align-items: center; gap: var(--space-6); }
+:host([layout="center"]) .dl { align-items: center; text-align: center; }
+.btn { display: inline-flex; align-items: center; gap: var(--space-3); min-height: 56px; padding: 0 var(--space-8); background: var(--color-neon); color: var(--color-black); font: 600 var(--text-title)/1 var(--font-display); letter-spacing: -0.01em; text-decoration: none; border-radius: var(--radius-pill); box-shadow: inset 0 0 0 1.5px var(--color-black); }
+.btn:hover { box-shadow: inset 0 0 0 2.5px var(--color-black); }
+.btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.meta p { margin: 0; font-size: var(--text-caption); line-height: 1.5; }
+.facts { font-weight: 600; }
+.links { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); color: var(--color-muted); }
+:host([layout="center"]) .links { justify-content: center; }
+.link { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 1px; cursor: pointer; }
+</style>
+<div class="dl">
+    <a class="btn" href="NiteLite.zip" data-download>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 20h16"/></svg>
+      <span>{{label}}</span>
+    </a>
+    <div class="meta">
+      <p class="facts">Free · macOS 13+ · Not notarized by Apple</p>
+      <p class="links"><button class="link" data-news>Version 1.2 · What's new</button><a class="link" href="https://github.com/shaunandrews/nitelite-app">Source on GitHub</a></p>
+    </div>
   </div>
-
-  <ul class="benefits">
-    <li><h2>One click, or ⌘⇧D</h2><p>Switch modes from the menu bar, or with the shortcut from any&nbsp;app.</p></li>
-    <li><h2>Built for checking your work</h2><p>See your site or app in Light and Dark Mode in a second, without opening System&nbsp;Settings.</p></li>
-    <li><h2>A cut, not a flicker</h2><p>The screen goes black while every app redraws, so you never see the messy flash in&nbsp;between.</p></li>
-  </ul>
-</main>
-
-<footer class="rail">
-  <span>Free and open source · macOS 13 or later · <button class="linkish" type="button" id="how">How to install</button> · <button class="linkish" type="button" id="watch">Watch the film</button> · <button class="linkish" type="button" id="news">What's new</button></span>
-  <span><a href="https://github.com/shaunandrews/nitelite-app">Source on GitHub</a> · Made by <a href="https://shaunandrews.com">Shaun Andrews</a></span>
-</footer>
-
-<dialog id="install" aria-labelledby="install-title">
-  <h2 id="install-title">Install it in a minute</h2>
-  <ol>
-    <li><a href="NiteLite.zip" download>Download NiteLite</a> (1.4 MB) and open the zip.</li>
-    <li>Drag NiteLite into your Applications folder, then open it.</li>
-    <li>NiteLite isn't notarized by Apple, so macOS blocks it the first time. Open System Settings, go to Privacy &amp; Security, scroll down, and click Open Anyway.</li>
-    <li>When asked, let NiteLite control System Events. That's how it flips the Dark Mode setting.</li>
-  </ol>
-  <p>Then press <kbd>⌘</kbd> <kbd>⇧</kbd> <kbd>D</kbd> anywhere, or click the menu bar icon. Right-click it to pick a cut.</p>
-  <form method="dialog"><button>Done</button></form>
-</dialog>
-
-<dialog class="notes" id="notes" aria-labelledby="notes-title">
-  <h2 id="notes-title">What's new</h2>
-  <div class="releases"><p>Loading…</p></div>
-  <form method="dialog"><button>Done</button></form>
-</dialog>
-
-<dialog class="film" id="film" aria-label="NiteLite, the film">
-  <video src="nitelite-film.mp4" controls playsinline preload="metadata"></video>
-  <form method="dialog"><button>Close</button></form>
-</dialog>
-
-<canvas id="mask" aria-hidden="true"></canvas>
-<p class="sr-only" id="status" aria-live="polite"></p>
-
+</template>
+<template id="c-film-poster" data-props='{"src":"../assets/film-13.jpg","title":"Watch the film"}'>
+<style>
+:host { display: block; }
+.poster { position: relative; display: block; width: 100%; padding: 0; border: 1px solid var(--color-line); border-radius: var(--radius-3); overflow: hidden; background: var(--color-black); cursor: pointer; color: var(--color-ink); text-align: left; }
+img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
+.cap { position: absolute; left: var(--space-4); bottom: var(--space-4); display: inline-flex; gap: var(--space-3); align-items: center; padding: var(--space-1) var(--space-5) var(--space-1) var(--space-1); border-radius: var(--radius-pill); background: var(--color-black); color: #f4f4f1; font: 400 var(--text-small)/1.3 var(--font-body); }
+.cap b { font-weight: 600; }
+.play { width: 48px; height: 48px; border-radius: 50%; background: var(--color-neon); display: grid; place-items: center; transition: scale 150ms ease-out; }
+.poster:hover .play { scale: 1.06; }
+.play svg { width: 22px; height: 22px; fill: var(--color-black); margin-left: 3px; }
+</style>
+<button class="poster" data-film aria-label="Play the NiteLite film, 38 seconds">
+    <img src="{{src}}" alt="">
+    <span class="cap"><span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><b>{{title}}</b><span>0:38</span></span>
+  </button>
+</template>
+<template id="c-install-steps" data-props='{"layout":"row|stack"}'>
+<style>
+:host { display: block; }
+.steps { font-family: var(--font-body); color: var(--color-ink); }
+ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-8); counter-reset: s; }
+@media (max-width: 1100px) { ol { grid-template-columns: repeat(2, 1fr); } }
+:host([layout="stack"]) ol { grid-template-columns: 1fr; gap: var(--space-12); }
+li { counter-increment: s; display: flex; flex-direction: column; }
+h3 { margin: var(--space-5) 0 var(--space-2); font: 600 var(--text-title)/1.25 var(--font-display); letter-spacing: -0.015em; }
+p { margin: 0; font-size: var(--text-small); line-height: 1.5; color: var(--color-muted); }
+a { color: inherit; text-underline-offset: 0.2em; display: inline-flex; align-items: center; min-height: 44px; }
+.pic { height: 190px; border-radius: var(--radius-3); background: var(--color-line); display: flex; align-items: center; justify-content: center; gap: var(--space-4); overflow: hidden; }
+.pic img { width: 72px; height: 72px; border-radius: 22%; }
+.zip { flex-direction: column; gap: var(--space-2); }
+.zip span, .folder { font-size: var(--text-caption); color: var(--color-ink); }
+.arrow { width: 40px; height: 12px; fill: none; stroke: var(--color-ink); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.folder { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); }
+.folder svg { width: 72px; height: 72px; fill: #6cb5f5; }
+.mac { font-size: var(--text-mac-small); color: var(--color-mac-text); }
+.mac p { color: inherit; font-size: inherit; line-height: 1.35; }
+.settings { width: 86%; padding: var(--space-4); border-radius: var(--radius-2); background: var(--color-mac-window); box-shadow: var(--shadow-window); display: flex; flex-direction: column; gap: var(--space-2); }
+.s-title { font-weight: 700; font-size: var(--text-mac) !important; }
+.mbtn { display: inline-flex; align-items: center; justify-content: center; align-self: flex-start; height: 22px; padding: 0 var(--space-3); border-radius: 5px; background: var(--color-mac-button); box-shadow: 0 0 0 0.5px rgba(0,0,0,0.25), 0 1px 1px rgba(0,0,0,0.08); font-size: var(--text-mac-small); color: var(--color-mac-text); }
+.settings .mbtn { outline: 2px solid var(--color-neon); outline-offset: 2px; }
+.mbtn.primary { background: var(--color-mac-accent); color: #ffffff; box-shadow: none; outline: 2px solid var(--color-neon); outline-offset: 2px; }
+.dialog { width: 78%; padding: var(--space-3); border-radius: var(--radius-dialog); background: var(--color-mac-surface); box-shadow: var(--shadow-dialog); text-align: center; display: flex; flex-direction: column; align-items: center; gap: var(--space-1); }
+.dialog img { width: 32px; height: 32px; border-radius: 22%; }
+.d-title { font-weight: 700; }
+.d-btns { display: flex; gap: var(--space-2); margin-top: var(--space-2); }
+:host([layout="stack"]) .pic { height: 170px; }
+</style>
+<div class="steps">
+    <ol>
+      <li>
+        <div class="pic zip" aria-hidden="true"><img src="icon-512.png" alt=""><span>NiteLite.zip</span></div>
+        <h3>1. Download and open the zip</h3>
+        <p>It's 1.4 MB. <a href="NiteLite.zip">Download again</a></p>
+      </li>
+      <li>
+        <div class="pic drag" aria-hidden="true"><img src="icon-512.png" alt=""><svg class="arrow" viewBox="0 0 40 12"><path d="M0 6h36m-6-5 6 5-6 5"/></svg><span class="folder"><svg viewBox="0 0 24 24"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2h8.5A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg>Applications</span></div>
+        <h3>2. Drag it into Applications</h3>
+        <p>Then open it from there.</p>
+      </li>
+      <li>
+        <div class="pic mac" aria-hidden="true">
+          <div class="settings">
+            <p class="s-title">Privacy &amp; Security</p>
+            <p class="s-row">“NiteLite” was blocked to protect your Mac.</p>
+            <span class="mbtn">Open Anyway</span>
+          </div>
+        </div>
+        <h3>3. Click Open Anyway</h3>
+        <p>NiteLite isn't notarized by Apple, so macOS blocks it the first time. In System Settings, go to Privacy &amp; Security and scroll down.</p>
+      </li>
+      <li>
+        <div class="pic mac" aria-hidden="true">
+          <div class="dialog">
+            <img src="icon-512.png" alt="">
+            <p class="d-title">“NiteLite” wants access to control “System Events”.</p>
+            <p class="d-body">NiteLite needs permission to toggle system appearance settings.</p>
+            <span class="d-btns"><span class="mbtn">Don’t Allow</span><span class="mbtn primary">Allow</span></span>
+          </div>
+        </div>
+        <h3>4. Allow System Events</h3>
+        <p>That's how NiteLite flips the Dark Mode setting.</p>
+      </li>
+    </ol>
+  </div>
+</template>
+<template id="c-keycap" data-props='{"size":"md|sm|lg|xl"}'>
+<style>
+:host { display: inline-block; --k: 40px; }
+:host([size="sm"]) { --k: 28px; }
+:host([size="lg"]) { --k: 72px; }
+:host([size="xl"]) { --k: 112px; }
+.keys { display: inline-flex; gap: calc(var(--k) * 0.14); }
+kbd { display: inline-grid; place-items: center; min-width: var(--k); height: var(--k); padding: 0 calc(var(--k) * 0.2); border: max(1.5px, calc(var(--k) * 0.035)) solid currentColor; border-bottom-width: max(3px, calc(var(--k) * 0.09)); border-radius: calc(var(--k) * 0.2); font: 600 calc(var(--k) * 0.45) / 1 var(--font-display); color: inherit; background: var(--color-paper); transition: background 300ms; }
+</style>
+<span class="keys" aria-label="Command Shift D"><kbd>⌘</kbd><kbd>⇧</kbd><kbd>D</kbd></span>
+</template>
+<template id="c-mac-window" data-props='{"title":""}'>
+<style>
+:host { display: block; }
+.win { height: 100%; display: flex; flex-direction: column; background: var(--color-mac-window); border-radius: var(--radius-2); box-shadow: var(--shadow-window); font-family: var(--font-body); font-size: var(--text-mac); color: var(--color-mac-text); overflow: hidden; transition: background 300ms, color 300ms; }
+.titlebar { position: relative; flex: none; height: 30px; display: flex; align-items: center; justify-content: center; border-bottom: 1px solid var(--color-mac-sep); }
+.lights { position: absolute; left: var(--space-3); display: flex; gap: var(--space-2); }
+.lights i { width: 12px; height: 12px; border-radius: 50%; display: block; }
+.close { background: var(--color-mac-close); }
+.min { background: var(--color-mac-minimize); }
+.zoom { background: var(--color-mac-zoom); }
+.title { font-weight: 600; }
+.content { flex: 1; min-height: 0; position: relative; }
+</style>
+<div class="win">
+    <div class="titlebar">
+      <span class="lights"><i class="close"></i><i class="min"></i><i class="zoom"></i></span>
+      <span class="title">{{title}}</span>
+    </div>
+    <div class="content"><slot></slot></div>
+  </div>
+</template>
+<template id="c-menu-bar" data-props='{"icon":"sun|moon","app":"Figma","clock":"Thu Dec 31  9:41 AM","open":"no|yes"}'>
+<style>
+:host { display: block; }
+.bar { height: 30px; display: flex; align-items: center; justify-content: space-between; padding: 0 var(--space-4); background: var(--color-mac-bar); backdrop-filter: blur(20px); color: var(--color-mac-text); font-family: var(--font-body); font-size: var(--text-mac); transition: background 300ms, color 300ms; }
+.left, .right { display: flex; align-items: center; gap: var(--space-5); white-space: nowrap; }
+.right { gap: var(--space-4); }
+.apple { width: 13px; height: 15px; fill: currentColor; }
+.icon { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.nl::after { content: ""; position: absolute; inset: -10px -7px; }
+.nl { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 24px; border: 0; padding: 0; background: none; color: inherit; border-radius: var(--radius-1); cursor: pointer; }
+.nl:hover, :host([open="yes"]) .nl { background: var(--color-mac-sep); }
+svg.sun, svg.moon { width: 16px; height: 16px; fill: currentColor; stroke: currentColor; }
+.sun path { fill: none; stroke-width: 2.3; stroke-linecap: round; }
+.sun circle { stroke: none; }
+.moon { display: none; }
+:host([icon="moon"]) .moon { display: block; }
+:host([icon="moon"]) .sun { display: none; }
+</style>
+<div class="bar">
+    <div class="left">
+      <svg class="apple" viewBox="0 0 814 1000" aria-hidden="true"><path d="M788 341c-6 4-108 62-108 190 0 149 131 201 135 203-1 3-21 72-69 142-43 62-88 124-157 124s-87-40-166-40c-77 0-104 41-167 41s-107-58-157-129C40 789 0 670 0 557c0-181 118-277 234-277 62 0 113 41 152 41 37 0 95-43 165-43 27 0 123 2 186 63zM554 159c29-35 50-83 50-131 0-7-1-14-2-19-48 2-104 32-138 71-27 30-52 78-52 127 0 7 1 15 2 17 3 1 8 1 13 1 43 0 97-29 127-66z"/></svg>
+      <b>{{app}}</b><span>File</span><span>Edit</span><span>View</span><span>Window</span><span>Help</span>
+    </div>
+    <div class="right">
+      <button class="nl" data-toggle aria-label="NiteLite">
+        <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.6"/><path d="M12 1.8v2.4M12 19.8v2.4M1.8 12h2.4M19.8 12h2.4M4.8 4.8l1.7 1.7M17.5 17.5l1.7 1.7M4.8 19.2l1.7-1.7M17.5 6.5l1.7-1.7"/></svg>
+        <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 14.9A8.9 8.9 0 0 1 9.1 3.4a9 9 0 1 0 11.5 11.5Z"/></svg>
+      </button>
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="16" height="10" rx="2" ry="2"/><line x1="22" x2="22" y1="11" y2="13"/><line x1="6" x2="6" y1="11" y2="13"/><line x1="10" x2="10" y1="11" y2="13"/><line x1="14" x2="14" y1="11" y2="13"/></svg>
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h.01"/><path d="M2 8.82a15 15 0 0 1 20 0"/><path d="M5 12.859a10 10 0 0 1 14 0"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/></svg>
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <span class="clock">{{clock}}</span>
+    </div>
+  </div>
+</template>
+<template id="c-nitelite-menu" data-props='{"cut":"iris|wipe|tv|blinds|curtain","open":"yes|no","login":"on|off"}'>
+<style>
+:host { display: inline-block; }
+.wrap { position: relative; display: flex; align-items: flex-start; font-family: var(--font-body); font-size: var(--text-mac); color: var(--color-mac-text); }
+.menu { box-sizing: border-box; width: 224px; padding: 5px; background: var(--color-mac-surface); backdrop-filter: blur(30px); border-radius: var(--radius-menu); box-shadow: var(--shadow-menu); }
+.sub { display: none; margin-left: 2px; width: 196px; }
+:host([open="yes"]) .sub { display: block; }
+.item { box-sizing: border-box; display: flex; align-items: center; width: 100%; height: 24px; padding: 0 var(--space-2) 0 0; border: 0; background: none; border-radius: var(--radius-1); font: inherit; color: inherit; text-align: left; cursor: default; }
+button.item { cursor: pointer; }
+button.item:hover, :host([open="yes"]) .parent { background: var(--color-mac-accent); color: #ffffff; }
+.check { width: 20px; flex: none; text-align: center; font-size: var(--text-mac-small); visibility: hidden; }
+.label { flex: 1; white-space: nowrap; }
+.key { color: inherit; opacity: 0.85; }
+.more { font-size: 15px; line-height: 1; }
+.sep { height: 1px; margin: 5px var(--space-2); background: var(--color-mac-sep); }
+:host([login="on"]) .login .check { visibility: visible; }
+:host([cut="iris"]) .i-iris .check, :host([cut="wipe"]) .i-wipe .check, :host([cut="tv"]) .i-tv .check, :host([cut="blinds"]) .i-blinds .check, :host([cut="curtain"]) .i-curtain .check { visibility: visible; }
+</style>
+<div class="wrap">
+    <div class="menu" role="menu" aria-label="NiteLite menu">
+      <div class="item parent" role="menuitem" aria-haspopup="true"><span class="check" aria-hidden="true"></span><span class="label">Animation Style</span><span class="more" aria-hidden="true">›</span></div>
+      <div class="sep"></div>
+      <div class="item login" role="menuitemcheckbox"><span class="check" aria-hidden="true">✓</span><span class="label">Open at Login</span></div>
+      <div class="item" role="menuitem"><span class="check" aria-hidden="true"></span><span class="label">Check for Updates…</span></div>
+      <div class="item" role="menuitem"><span class="check" aria-hidden="true"></span><span class="label">Quit NiteLite</span><span class="key">⌘Q</span></div>
+    </div>
+    <div class="menu sub" role="menu" aria-label="Animation Style">
+      <button class="item i-iris" role="menuitemradio" data-cut-pick="iris"><span class="check" aria-hidden="true">✓</span><span class="label">Classic Film Iris</span></button>
+      <button class="item i-wipe" role="menuitemradio" data-cut-pick="wipe"><span class="check" aria-hidden="true">✓</span><span class="label">Left-Right Wipe</span></button>
+      <button class="item i-tv" role="menuitemradio" data-cut-pick="tv"><span class="check" aria-hidden="true">✓</span><span class="label">Old TV Turn-off</span></button>
+      <button class="item i-blinds" role="menuitemradio" data-cut-pick="blinds"><span class="check" aria-hidden="true">✓</span><span class="label">Venetian Blinds</span></button>
+      <button class="item i-curtain" role="menuitemradio" data-cut-pick="curtain"><span class="check" aria-hidden="true">✓</span><span class="label">Curtain Call</span></button>
+    </div>
+  </div>
+</template>
 <script>
+// Components: each <template id="c-name"> becomes <c-name>, drawn in its own shadow root.
+// A prop with options (a|b) defaults to the first; {{prop}} in a template takes the attribute.
+(() => {
+  const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  document.querySelectorAll("template[id^='c-']").forEach((t) => {
+    const props = JSON.parse(t.dataset.props || "{}");
+    customElements.define(t.id, class extends HTMLElement {
+      connectedCallback() {
+        if (this.shadowRoot) return;
+        for (const [k, v] of Object.entries(props)) if (v.includes("|") && !this.hasAttribute(k)) this.setAttribute(k, v.split("|")[0]);
+        const html = t.innerHTML.replace(/\{\{(\w+)\}\}/g, (_, k) => esc(this.getAttribute(k) ?? props[k] ?? ""));
+        this.attachShadow({ mode: "open" }).innerHTML = html;
+      }
+    });
+  });
+})();
+</script>
+<script>
+/* NiteLite page engine.
+   The cuts are ports of OverlayAnimationWindow.swift: same shapes, durations
+   and curves, pure black like the app's overlay. Keep the two in sync.
+
+   Markup hooks (work inside components too, through composedPath):
+   - data-cut-play="iris|wipe|tv|blinds|curtain": pick that cut and play it now
+   - data-cut-pick="…": pick the cut without playing (the menu's Animation Style)
+   - data-toggle: play the current cut
+   - data-film: open the film
+   - data-news: open What's new
+   - data-download: show the install steps ([data-install] gets .open and scrolls into view)
+   - data-share: share the page link, or copy it
+   - data-headline: text becomes "Let there be night." / "Let there be light."
+   - data-mode-label: text becomes "Dark Mode" / "Light Mode" (the mode you'd switch to)
+   Keys: ⌘⇧D (and D on its own) play the current cut.
+   Events on document: nl:start {cut, toDark}, nl:flip {dark}, nl:end, nl:cut {cut}. */
 (() => {
   const root = document.documentElement;
-  const canvas = document.getElementById("mask");
-  const ctx = canvas.getContext("2d");
-  const stage = document.getElementById("stage");
-  const controls = [...stage.querySelectorAll(".ctl")];
-  const headline = document.getElementById("headline");
-  const status = document.getElementById("status");
+  const NAMES = { iris: "Iris", wipe: "Wipe", tv: "Old TV", blinds: "Blinds", curtain: "Curtains" };
+  const MENU_NAMES = { iris: "Classic Film Iris", wipe: "Left-Right Wipe", tv: "Old TV Turn-off", blinds: "Venetian Blinds", curtain: "Curtain Call" };
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
   const systemDark = matchMedia("(prefers-color-scheme: dark)");
-  let busy = false;
-
-  const isDark = () => (root.dataset.theme ? root.dataset.theme === "dark" : systemDark.matches);
   const store = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
   const recall = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
-
-  // data-on="true" is light mode: lens open, TV on, blinds and curtains open
-  function setOn(on) {
-    stage.dataset.on = String(on);
-    controls.forEach((c) => c.setAttribute("aria-checked", String(on)));
-  }
-  const favicon = document.getElementById("favicon");
-  function sync() {
-    const dark = isDark();
-    setOn(!dark);
-    favicon.href = dark ? "moon.svg" : "sun.svg";
-    headline.textContent = dark ? "Let there be light." : "Let there be night.";
-  }
-  sync();
-  systemDark.addEventListener("change", sync);
-
-  const saved = recall("nitelite-cut");
-  if (saved) {
-    const input = document.querySelector(`input[name="cut"][value="${saved}"]`);
-    if (input) input.checked = true;
-  }
-  const cut = () => document.querySelector('input[name="cut"]:checked').value;
-  const picker = document.getElementById("seg");
-  const thumb = picker.querySelector(".thumb");
-  function placeThumb() {
-    const label = picker.querySelector("input:checked").parentElement;
-    thumb.style.transform = `translateX(${label.offsetLeft}px)`;
-    thumb.style.width = `${label.offsetWidth}px`;
-  }
-  function showControl() {
-    controls.forEach((c) => { c.hidden = c.dataset.cut !== cut(); });
-    placeThumb();
-  }
-  // First placement without the spring, then let it bounce
-  picker.classList.add("still");
-  showControl();
-  requestAnimationFrame(() => requestAnimationFrame(() => picker.classList.remove("still")));
-  addEventListener("resize", placeThumb);
-  document.fonts?.ready.then(placeThumb);
-  document.querySelectorAll('input[name="cut"]').forEach((i) => i.addEventListener("change", () => {
-    store("nitelite-cut", i.value);
-    showControl();
-  }));
-
-  function flip() {
-    const next = isDark() ? "light" : "dark";
-    root.dataset.theme = next;
-    store("nitelite-theme", next);
+  let busy = false;
+  let current = recall("nitelite-cut") || "iris";
+  // The head script picked the theme: the saved one, or the system's
+  if (!root.dataset.theme) root.dataset.theme = systemDark.matches ? "dark" : "light";
+  const isDark = () => root.dataset.theme === "dark";
+  // Follow the system until a visitor picks a mode here
+  systemDark.addEventListener("change", () => {
+    if (recall("nitelite-theme") || busy) return;
+    root.dataset.theme = systemDark.matches ? "dark" : "light";
     sync();
-    status.textContent = next === "dark" ? "Dark Mode" : "Light Mode";
-  }
+  });
 
-  // ---- The cuts: 1:1 ports of NiteLite/OverlayAnimationWindow.swift.
-  // Same shapes, durations and curves; the overlay is pure black like the app's.
-  // SwiftUI .easeIn / .easeOut are cubic-bezier(.42,0,1,1) and (0,0,.58,1).
+  // ---- Cut maths, from the live site
   function bezier(x1, y1, x2, y2) {
     const A = (a, b) => 1 - 3 * b + 3 * a, B = (a, b) => 3 * b - 6 * a, C = (a) => 3 * a;
     const at = (t, a, b) => ((A(a, b) * t + B(a, b)) * t + C(a)) * t;
@@ -504,7 +850,6 @@ kbd { font: 500 0.85em var(--body); padding: 0.05em 0.4em; border: 1px solid var
   const easeIn = bezier(0.42, 0, 1, 1), easeOut = bezier(0, 0, 0.58, 1);
   const clamp01 = (v) => Math.max(0, Math.min(1, v));
   const seg = (t, start, dur) => clamp01((t - start) / dur);
-  // SwiftUI .spring(response:dampingFraction:) step response
   function spring(t, response, damping) {
     const wn = (2 * Math.PI) / response, wd = wn * Math.sqrt(1 - damping * damping);
     return 1 - Math.exp(-damping * wn * t) * (Math.cos(wd * t) + ((damping * wn) / wd) * Math.sin(wd * t));
@@ -517,9 +862,6 @@ kbd { font: 500 0.85em var(--body); padding: 0.05em 0.4em; border: 1px solid var
     c.beginPath(); c.arc(w / 2, h / 2, r, 0, Math.PI * 2); c.fill();
     c.globalCompositeOperation = "source-over";
   }
-  // Curtain Call, ported from CurtainCall in OverlayAnimationWindow.swift: velvet
-  // curtains anchored at the sides, the hem trailing the top, pleats that spread
-  // as they draw. Same constants; change both together.
   const VELVET = { closeResponse: 0.75, openResponse: 0.8, damping: 0.86, overlap: 12, hemLag: 0.06, pleats: 9 };
   const velvetSpring = (t, response) => (t > 0 ? spring(t, response, VELVET.damping) : 0);
   const closedAt = (t, revealStart, lag) => (revealStart == null
@@ -540,7 +882,6 @@ kbd { font: 500 0.85em var(--body); padding: 0.05em 0.4em; border: 1px solid var
       }
       c.lineTo(outer, h);
       c.closePath();
-      // Pleats: light and dark bands from the side to the leading edge
       const lead = Math.max(1, reach * closedAt(t, revealStart, 0));
       const g = c.createLinearGradient(left ? 0 : w, 0, left ? lead : w - lead, 0);
       const n = VELVET.pleats, grey = (k) => `rgb(${k},${k},${k})`;
@@ -552,44 +893,32 @@ kbd { font: 500 0.85em var(--body); padding: 0.05em 0.4em; border: 1px solid var
       g.addColorStop(1, "#000");
       c.fillStyle = g;
       c.fill();
-      // Shadow under the rod
-      c.save();
-      c.clip();
+      c.save(); c.clip();
       const shade = c.createLinearGradient(0, 0, 0, h * 0.12);
-      shade.addColorStop(0, "rgba(0,0,0,0.7)");
-      shade.addColorStop(1, "rgba(0,0,0,0)");
-      c.fillStyle = shade;
-      c.fillRect(0, 0, w, h * 0.12);
+      shade.addColorStop(0, "rgba(0,0,0,0.7)"); shade.addColorStop(1, "rgba(0,0,0,0)");
+      c.fillStyle = shade; c.fillRect(0, 0, w, h * 0.12);
       c.restore();
     }
   }
-  // The old TV's dot: an 8×4 white ellipse with a 3pt blur
   function crtDot(c, w, h, alpha) {
     if (alpha <= 0) return;
-    c.save();
-    c.translate(w / 2, h / 2);
-    c.scale(1, 0.5);
+    c.save(); c.translate(w / 2, h / 2); c.scale(1, 0.5);
     const g = c.createRadialGradient(0, 0, 0, 0, 0, 7);
     g.addColorStop(0, `rgba(255,255,255,${alpha})`);
     g.addColorStop(0.55, `rgba(255,255,255,${alpha * 0.6})`);
     g.addColorStop(1, "rgba(255,255,255,0)");
-    c.fillStyle = g;
-    c.fillRect(-8, -8, 16, 16);
+    c.fillStyle = g; c.fillRect(-8, -8, 16, 16);
     c.restore();
   }
-
-  // cover: seconds until black (the app toggles at cover + frameBuffer); reveal: seconds back
   const CUTS = {
     iris: {
-      cover: (toDark) => (toDark ? 0.18 : 0.12), reveal: (toDark) => (toDark ? 0.12 : 0.2),
+      cover: (d) => (d ? 0.18 : 0.12), reveal: (d) => (d ? 0.12 : 0.2),
       draw(c, w, h, phase, t, toDark) {
         const maxR = Math.hypot(w, h) / 2;
         if (toDark) {
-          // Iris closes, then the black fades away
           if (phase === "cover") holeBlack(c, w, h, (1 - easeIn(seg(t, 0, 0.18))) * maxR);
           else { c.globalAlpha = 1 - easeOut(seg(t, 0, 0.12)); black(c, w, h); }
         } else {
-          // Fade to black, then the iris opens
           if (phase === "cover") { c.globalAlpha = easeIn(seg(t, 0, 0.12)); black(c, w, h); }
           else holeBlack(c, w, h, easeOut(seg(t, 0, 0.2)) * maxR);
         }
@@ -598,7 +927,6 @@ kbd { font: 500 0.85em var(--body); padding: 0.05em 0.4em; border: 1px solid var
     wipe: {
       cover: () => 0.2, reveal: () => 0.25,
       draw(c, w, h, phase, t) {
-        // Band position: 0 off-screen left, 0.5 covering, 1 off-screen right
         const p = phase === "cover" ? easeIn(seg(t, 0, 0.2)) * 0.5 : 0.5 + easeOut(seg(t, 0, 0.25)) * 0.5;
         const feather = w * 0.1, band = w + feather * 2, x = -band + (w + band) * p;
         const g = c.createLinearGradient(x, 0, x + band, 0);
@@ -612,13 +940,13 @@ kbd { font: 500 0.85em var(--body); padding: 0.05em 0.4em; border: 1px solid var
       draw(c, w, h, phase, t) {
         let sx, sy, dot;
         if (phase === "cover") {
-          sy = 1 - easeIn(seg(t, 0, 0.1)) * 0.995;              // squeeze to a line (0.1s)
-          sx = 1 - easeIn(seg(t, 0.1, 0.08));                    // then to a dot (0.08s)
+          sy = 1 - easeIn(seg(t, 0, 0.1)) * 0.995;
+          sx = 1 - easeIn(seg(t, 0.1, 0.08));
           dot = t < 0.18 ? easeIn(seg(t, 0.1, 0.04)) : 1 - easeOut(seg(t, 0.18, 0.05));
         } else {
           dot = t < 0.03 ? 0.8 * easeOut(seg(t, 0, 0.03)) : 0.8 * (1 - easeOut(seg(t, 0.03, 0.06)));
-          sx = easeOut(seg(t, 0.03, 0.06));                      // dot to line (0.06s)
-          sy = 0.005 + easeOut(seg(t, 0.09, 0.1)) * 0.995;       // line to full (0.1s)
+          sx = easeOut(seg(t, 0.03, 0.06));
+          sy = 0.005 + easeOut(seg(t, 0.09, 0.1)) * 0.995;
         }
         black(c, w, h);
         c.globalCompositeOperation = "destination-out";
@@ -641,83 +969,152 @@ kbd { font: 500 0.85em var(--body); padding: 0.05em 0.4em; border: 1px solid var
     },
     curtain: {
       cover: () => 0.62, reveal: () => 0.85,
-      draw(c, w, h, phase, t, toDark, T) {
-        drawVelvet(c, w, h, T, phase === "reveal" ? T - t : null);
-      },
+      draw(c, w, h, phase, t, toDark, T) { drawVelvet(c, w, h, T, phase === "reveal" ? T - t : null); },
     },
   };
-  // On black, the app waits frameBuffer (30ms), runs the AppleScript (~120ms typical),
-  // then holds repaintSettle (400ms) while other apps redraw. Same beat here.
   const FRAME_BUFFER = 0.03;
-  const HOLD = FRAME_BUFFER + 0.12 + 0.4;
+  const HOLD = FRAME_BUFFER + 0.12 + 0.4; // frameBuffer + AppleScript + repaintSettle, like the app
 
-  function fit() {
-    const dpr = Math.min(devicePixelRatio || 1, 2);
-    canvas.width = Math.round(innerWidth * dpr);
-    canvas.height = Math.round(innerHeight * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  // ---- The mask covers the visible window (the app covers every display)
+  const mask = document.createElement("canvas");
+  mask.setAttribute("aria-hidden", "true");
+  mask.style.cssText = "position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1000";
+  const status = document.createElement("p");
+  status.setAttribute("aria-live", "polite");
+  status.style.cssText = "position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap";
+  const ready = () => { document.body.append(mask, status); sync(); };
+  const ctx = mask.getContext("2d");
+
+  function all(sel) {
+    // Light DOM plus one level of open shadow roots
+    const out = [...document.querySelectorAll(sel)];
+    document.querySelectorAll("*").forEach((el) => { if (el.shadowRoot) out.push(...el.shadowRoot.querySelectorAll(sel)); });
+    return out;
   }
-
-  function toggle() {
+  function sync() {
+    const dark = isDark();
+    root.style.colorScheme = dark ? "dark" : "light";
+    const fav = document.getElementById("favicon");
+    if (fav) fav.href = dark ? "moon.svg" : "sun.svg";
+    all("c-cut-drawing").forEach((d) => d.setAttribute("on", dark ? "false" : "true"));
+    all("c-menu-bar").forEach((b) => b.setAttribute("icon", dark ? "moon" : "sun"));
+    all("c-nitelite-menu").forEach((m) => {
+      m.setAttribute("cut", current);
+      const r = m.shadowRoot;
+      if (!r) return;
+      r.querySelectorAll("[data-cut-pick]").forEach((i) => i.setAttribute("aria-checked", String(i.dataset.cutPick === current)));
+      const login = r.querySelector(".login");
+      if (login) login.setAttribute("aria-checked", String(m.getAttribute("login") === "on"));
+    });
+    all("[data-headline]").forEach((h) => (h.textContent = dark ? "Let there be light." : "Let there be night."));
+    all("[data-mode-label]").forEach((h) => (h.textContent = dark ? "Light Mode" : "Dark Mode"));
+    all("[data-cut-play]").forEach((b) => {
+      const n = b.dataset.cutPlay;
+      b.setAttribute("aria-label", `Switch to ${dark ? "Light" : "Dark"} Mode with the ${NAMES[n]} cut`);
+      b.setAttribute("aria-pressed", String(n === current));
+      b.classList.toggle("is-current", n === current);
+    });
+    all("[data-toggle]").forEach((b) => { if (!b.dataset.keepLabel) b.setAttribute("aria-label", `Switch to ${dark ? "Light" : "Dark"} Mode`); });
+    all("[data-cut-name]").forEach((s) => (s.textContent = NAMES[current]));
+  }
+  function setCut(name) {
+    if (!CUTS[name]) return;
+    current = name;
+    root.dataset.cut = name;
+    store("nitelite-cut", name);
+    sync();
+    document.dispatchEvent(new CustomEvent("nl:cut", { detail: { cut: name } }));
+  }
+  function flip() {
+    root.dataset.theme = isDark() ? "light" : "dark";
+    store("nitelite-theme", root.dataset.theme);
+    sync();
+    status.textContent = isDark() ? "Dark Mode" : "Light Mode";
+    document.dispatchEvent(new CustomEvent("nl:flip", { detail: { dark: isDark() } }));
+  }
+  function play(name) {
+    if (name) setCut(name);
     if (busy) return;
-    if (reduceMotion.matches) { flip(); return; }
-    const name = cut(), c = CUTS[name];
-    busy = true;
-    fit();
+    const c = CUTS[current];
     const toDark = !isDark();
-    const cover = c.cover(toDark), reveal = c.reveal(toDark);
+    document.dispatchEvent(new CustomEvent("nl:start", { detail: { cut: current, toDark } }));
     // The control moves the instant you use it, like the real thing
-    setOn(!toDark);
-    stage.classList.add("dusk");
-    setTimeout(() => stage.classList.remove("dusk"), 900);
-    if (name === "curtain") {
-      const rope = stage.querySelector(".curtain .rope");
-      rope.classList.remove("yank"); void rope.getBBox(); rope.classList.add("yank");
-    }
+    all("c-cut-drawing").forEach((d) => d.setAttribute("on", toDark ? "false" : "true"));
+    if (reduceMotion.matches) { flip(); document.dispatchEvent(new CustomEvent("nl:end")); return; }
+    busy = true;
+    const dpr = Math.min(devicePixelRatio || 1, 2);
     const w = innerWidth, h = innerHeight;
+    mask.width = Math.round(w * dpr); mask.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const cover = c.cover(toDark), reveal = c.reveal(toDark);
     let flipped = false;
     const start = performance.now();
     const frame = (now) => {
       const t = (now - start) / 1000;
-      ctx.save();
-      ctx.clearRect(0, 0, w, h);
+      ctx.save(); ctx.clearRect(0, 0, w, h);
       if (t < cover + HOLD) {
         c.draw(ctx, w, h, "cover", t, toDark, t);
         if (!flipped && t >= cover + FRAME_BUFFER) { flipped = true; flip(); }
-        ctx.restore();
-        requestAnimationFrame(frame);
+        ctx.restore(); requestAnimationFrame(frame);
       } else if (t < cover + HOLD + reveal) {
         c.draw(ctx, w, h, "reveal", t - cover - HOLD, toDark, t);
-        ctx.restore();
-        requestAnimationFrame(frame);
+        ctx.restore(); requestAnimationFrame(frame);
       } else {
-        ctx.restore();
-        ctx.clearRect(0, 0, w, h);
-        busy = false;
+        ctx.restore(); ctx.clearRect(0, 0, w, h); busy = false;
+        document.dispatchEvent(new CustomEvent("nl:end"));
       }
     };
     requestAnimationFrame(frame);
   }
 
-  controls.forEach((c) => c.addEventListener("click", toggle));
-  document.addEventListener("keydown", (e) => {
-    if (e.key.toLowerCase() !== "d" || e.metaKey || e.ctrlKey || e.altKey) return;
-    if (e.target.closest("input, textarea, select, [contenteditable]")) return;
-    toggle();
-  });
-
-  const dialog = document.getElementById("install");
-  document.getElementById("how").addEventListener("click", () => dialog.showModal());
-
-  const film = document.getElementById("film"), video = film.querySelector("video");
-  document.getElementById("watch").addEventListener("click", () => { film.showModal(); video.currentTime = 0; video.play().catch(() => {}); });
-  film.addEventListener("close", () => video.pause());
-  film.addEventListener("click", (e) => { if (e.target === film) film.close(); });
-
-  // What's new: every release in the appcast the app updates from, newest first
-  const notes = document.getElementById("notes"), releases = notes.querySelector(".releases");
-  document.getElementById("news").addEventListener("click", async () => {
-    notes.showModal();
+  // ---- Dialogs: film and What's new (every release in the appcast the app updates from)
+  const css = document.createElement("style");
+  css.textContent = `
+    dialog.nl-dialog { width: min(34rem, calc(100% - 2rem)); padding: var(--space-8); border: 0; border-radius: var(--radius-3); background: var(--color-paper); color: var(--color-ink); box-shadow: var(--shadow-dialog); font-family: var(--font-body); }
+    dialog.nl-dialog::backdrop { background: rgba(0,0,0,0.55); }
+    dialog.nl-dialog h2 { font: 700 var(--text-heading)/1.1 var(--font-display); letter-spacing: -0.03em; margin: 0 0 var(--space-6); }
+    dialog.nl-dialog h3 { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-4); margin: 0 0 var(--space-2); font-size: var(--text-body); }
+    dialog.nl-dialog time { color: var(--color-muted); font-size: var(--text-caption); font-weight: 400; }
+    dialog.nl-dialog p { margin: 0; font-size: var(--text-small); }
+    dialog.nl-dialog ul { margin: 0; padding-left: var(--space-5); font-size: var(--text-small); line-height: 1.5; }
+    dialog.nl-dialog article + article { margin-top: var(--space-6); padding-top: var(--space-6); border-top: 1px solid var(--color-line); }
+    dialog.nl-dialog .nl-close { margin-top: var(--space-8); display: flex; justify-content: flex-end; }
+    dialog.nl-dialog button, dialog.nl-film button { min-height: 44px; padding: 0 var(--space-6); border: 1px solid currentColor; border-radius: var(--radius-pill); background: none; color: inherit; font: 600 var(--text-small) var(--font-body); cursor: pointer; }
+    dialog.nl-film { width: min(46rem, calc(100% - 2rem), calc(100vh - 4rem)); padding: 0; border: 0; border-radius: var(--radius-3); background: #000; overflow: hidden; color: #f4f4f1; }
+    dialog.nl-film::backdrop { background: rgba(0,0,0,0.8); }
+    dialog.nl-film video { display: block; width: 100%; aspect-ratio: 1; background: #000; }
+    .nl-url { margin: var(--space-3) 0 0; font: 600 var(--text-body)/1.4 var(--font-body); user-select: all; -webkit-user-select: all; }
+    dialog.nl-film form { position: absolute; top: var(--space-3); right: var(--space-3); margin: 0; }
+    dialog.nl-film button { background: rgba(0,0,0,0.55); }
+  `;
+  document.head.append(css);
+  let film, news;
+  function openFilm() {
+    if (!film) {
+      film = document.createElement("dialog");
+      film.className = "nl-film";
+      film.setAttribute("aria-label", "NiteLite, the film");
+      film.innerHTML = `<video src="nitelite-film.mp4" controls playsinline preload="metadata"></video><form method="dialog"><button>Close</button></form>`;
+      film.addEventListener("close", () => film.querySelector("video").pause());
+      film.addEventListener("click", (e) => { if (e.target === film) film.close(); });
+      document.body.append(film);
+    }
+    film.showModal();
+    const v = film.querySelector("video"); v.currentTime = 0; v.play().catch(() => {});
+  }
+  function openNews() {
+    if (!news) {
+      news = document.createElement("dialog");
+      news.className = "nl-dialog";
+      news.setAttribute("aria-labelledby", "nl-news-title");
+      news.innerHTML = `<h2 id="nl-news-title">What's new</h2><div class="releases"><p>Loading…</p></div><form method="dialog" class="nl-close"><button>Done</button></form>`;
+      news.addEventListener("click", (e) => { if (e.target === news) news.close(); });
+      document.body.append(news);
+    }
+    news.showModal();
+    loadNotes(news.querySelector(".releases"));
+  }
+  async function loadNotes(releases) {
     if (releases.dataset.loaded) return;
     try {
       const res = await fetch("updates/appcast.xml", { cache: "no-cache" });
@@ -730,11 +1127,75 @@ kbd { font: 500 0.85em var(--body); padding: 0.05em 0.4em; border: 1px solid var
       if (!items.length) throw new Error("empty appcast");
       releases.innerHTML = items.map((r) => `<article><h3>NiteLite ${r.version} <time datetime="${r.date.toLocaleDateString("en-CA")}">${r.date.toLocaleDateString("en", { month: "long", day: "numeric", year: "numeric" })}</time></h3>${r.html}</article>`).join("");
       releases.dataset.loaded = "1";
-    } catch {
+    } catch (e) {
       releases.innerHTML = "<p>Couldn't load the release notes. Try again in a&nbsp;moment.</p>";
     }
+  }
+  function showInstall() {
+    const panels = all("[data-install]");
+    panels.forEach((p) => p.classList.add("open"));
+    if (panels[0]) panels[0].scrollIntoView({ behavior: reduceMotion.matches ? "auto" : "smooth", block: "start" });
+  }
+  async function share(el) {
+    const url = "https://nitelite.space.fast/";
+    try {
+      if (navigator.share) { await navigator.share({ title: "NiteLite", text: "A free menu bar app that switches your Mac between Light and Dark Mode.", url }); return; }
+    } catch (e) { if (e.name === "AbortError") return; }
+    let copied = false;
+    try { await navigator.clipboard.writeText(url); copied = true; } catch (e) {}
+    const label = el.querySelector("[data-share-label]") || el;
+    if (copied) {
+      const was = label.textContent;
+      label.textContent = "Link copied";
+      setTimeout(() => (label.textContent = was), 2000);
+      return;
+    }
+    // Couldn't share or copy: show the address so it can be copied by hand
+    let box = el.nextElementSibling;
+    if (!box || !box.classList.contains("nl-url")) {
+      box = document.createElement("p");
+      box.className = "nl-url";
+      box.innerHTML = `Copy this link: <a href="${url}">nitelite.space.fast</a>`;
+      el.after(box);
+    }
+    const r = document.createRange(); r.selectNodeContents(box.querySelector("a"));
+    const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+  }
+
+  // ---- One click handler for every hook, through shadow roots
+  document.addEventListener("click", (e) => {
+    for (const el of e.composedPath()) {
+      if (!(el instanceof Element)) continue;
+      const d = el.dataset || {};
+      if (d.cutPlay) { e.preventDefault(); play(d.cutPlay); return; }
+      if (d.cutPick) { e.preventDefault(); setCut(d.cutPick); return; }
+      if ("toggle" in d) { e.preventDefault(); play(); return; }
+      if ("film" in d) { e.preventDefault(); openFilm(); return; }
+      if ("news" in d) { e.preventDefault(); openNews(); return; }
+      if ("download" in d) { setTimeout(showInstall, 60); return; } // the link downloads the zip as well
+      if ("share" in d) { e.preventDefault(); share(el); return; }
+    }
   });
+  document.addEventListener("keydown", (e) => {
+    if (e.key.toLowerCase() !== "d" || e.ctrlKey || e.altKey) return;
+    if (e.metaKey && !e.shiftKey) return;
+    if (e.target.closest && e.target.closest("input, textarea, select, [contenteditable]")) return;
+    e.preventDefault();
+    play();
+  });
+
+  // Install steps sit in a row on wide screens and stack on a phone
+  const narrow = matchMedia("(max-width: 640px)");
+  const layoutSteps = () => all("c-install-steps").forEach((s) => s.setAttribute("layout", narrow.matches ? "stack" : "row"));
+  narrow.addEventListener("change", layoutSteps);
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => { layoutSteps(); ready(); }); else { layoutSteps(); ready(); }
+  // Components upgrade after load: sync again once they have
+  addEventListener("load", () => setTimeout(sync, 50));
+
+  window.NiteLite = { play, setCut, flip, sync, openFilm, openNews, showInstall, get cut() { return current; }, get dark() { return isDark(); }, NAMES, MENU_NAMES, CUTS };
 })();
+
 </script>
 </body>
 </html>

@@ -56,7 +56,9 @@ Right-click the menu bar icon and choose **Open at Login**. It uses `SMAppServic
 
 ## Website
 
-The site lives in `site/` and is published at **https://nitelite.space.fast** (Spacefast, in Shaun's Team, public). It's one screen, one file (`site/index.html`, no build step): pick a cut, and the control changes to the thing that causes it (a lens for the iris, a slide switch for the wipe, a TV knob, a blind, a curtain rope). Using it plays that cut over the whole page on a `<canvas>` and swaps the theme at black, using the app's own timings. The cuts are ports of `OverlayAnimationWindow.swift`, so keep the two in sync when either changes.
+The site lives in `site/` and is published at **https://nitelite.space.fast** (Spacefast, in Shaun's Team, public). It's one file (`site/index.html`, no build step), one scrolling page that works the same in Light and Dark Mode: a Mac workspace in the hero that flips with ⌘⇧D (or D, or a click), the five cuts drawn as the things that cause them (a lens for the iris, a slide switch for the wipe, a TV knob, a blind, a curtain rope), the menu, the film and the install steps. On a phone the main button is Send this to your Mac. Using any control plays that cut over the whole page on a `<canvas>` and swaps the theme at black, using the app's own timings. The cuts are ports of `OverlayAnimationWindow.swift`, so keep the two in sync when either changes.
+
+The pictures (menu bar, NiteLite menu, Mac windows, cut drawings, install steps) are small web components defined as `<template id="c-…">` blocks near the end of `index.html`. The page remembers the visitor's mode and cut in `localStorage` and follows the system's mode until they pick one. What's new reads `updates/appcast.xml`. `film-poster.jpg` is a still from the film.
 
 ### Publish an update
 ```bash
@@ -66,7 +68,7 @@ sf publish site       # publishes a new version to the same space, which also sh
 
 - `site/.spacefast/space.json` links the folder to the space; `state.json` next to it is local-only and gitignored.
 - `site/NiteLite.zip` and `site/updates/*.zip` are gitignored; `site/updates/appcast.xml` is committed. Always run `./build.sh package` before publishing, or the page links to a stale build.
-- When the app version changes, update the version and size in `site/index.html` (hero text and the JSON-LD block).
+- When the app version changes, update the version and size in `site/index.html` ("Version 1.2" in the `c-download` template, "It's 1.4 MB" in `c-install-steps`, and the JSON-LD block).
 - Public access is a Spacefast grant on `/**`. A `/*` pattern does not cover the homepage.
 
 ### SEO files
