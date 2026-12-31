@@ -194,8 +194,8 @@ nav .linkbtn:hover, nav a:hover { text-decoration: underline; }
 .s-cuts h2 { margin-bottom: var(--space-12); }
 .cuts { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--space-8); }
 .cut { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); padding: 0; border: 0; background: none; color: var(--color-ink); font: inherit; text-align: left; cursor: pointer; }
-.cut-art { display: block; margin-bottom: var(--space-4); transition: translate 120ms ease-out; }
-.cut c-cut-drawing { height: 200px; display: block; }
+.cut-art { display: block; width: 100%; max-width: 200px; margin-bottom: var(--space-4); transition: translate 120ms ease-out; }
+.cut c-cut-drawing { display: block; width: 100%; }
 .cut:hover .cut-art { translate: 0 -2px; }
 .cut-text { display: flex; flex-direction: column; gap: var(--space-2); }
 .cut-name { font-size: var(--text-title); font-weight: 600; line-height: 1.2; }
@@ -287,8 +287,7 @@ footer a, footer .linkbtn { color: var(--color-ink); }
   .cut { display: grid; grid-template-columns: 96px 1fr; align-items: center; gap: var(--space-4); min-height: 112px; padding: var(--space-4) 0; border-top: 1px solid var(--color-line); width: 100%; }
   .cut:last-child { border-bottom: 1px solid var(--color-line); }
   .cut-art { width: 96px; height: 80px; margin: 0; display: flex; justify-content: center; align-items: center; overflow: hidden; }
-  .cut c-cut-drawing { height: 80px; }
-  .cut c-cut-drawing[cut="wipe"] { height: 54px; }
+  .cut c-cut-drawing { width: 80px; }
   .cut-text { gap: var(--space-1); }
   .cut-name { font-size: var(--text-body); }
   .cut-what { line-height: 1.4; }
@@ -438,9 +437,9 @@ menu.addItem(loginItem)</pre>
 
 <template id="c-cut-drawing" data-props='{"cut":"iris|wipe|tv|blinds|curtain","on":"true|false"}'>
 <style>
-:host { display: inline-block; height: 240px; color: var(--color-ink); --blade: var(--iris-blade, #0b0b0b); --blade-line: var(--iris-blade-line, var(--color-paper)); }
+:host { display: inline-block; width: 240px; aspect-ratio: 1; color: var(--color-ink); --blade: var(--iris-blade, #0b0b0b); --blade-line: var(--iris-blade-line, var(--color-paper)); }
 .d { height: 100%; display: grid; place-items: center; }
-svg { display: none; height: 100%; width: auto; overflow: visible; }
+svg { display: none; width: 100%; height: 100%; overflow: visible; }
 svg * { vector-effect: non-scaling-stroke; }
 :host([cut="iris"]) svg.iris, :host([cut="wipe"]) svg.wipe, :host([cut="tv"]) svg.tv, :host([cut="blinds"]) svg.blinds, :host([cut="curtain"]) svg.curtain { display: block; }
 .ink { stroke: currentColor; stroke-width: 1.75; fill: none; stroke-linecap: round; stroke-linejoin: round; }
@@ -457,6 +456,8 @@ svg * { vector-effect: non-scaling-stroke; }
 .aperture { transition: transform 420ms cubic-bezier(0.6, 0, 0.3, 1); }
 :host([on="false"]) .aperture { transform: rotate(70deg) scale(0.2); }
 /* Wipe */
+.knob-cap { fill: var(--blade); }
+.knob-line { stroke: var(--blade-line); }
 .wipe .knob { transition: transform 240ms cubic-bezier(0.3, 1.4, 0.5, 1); transform: translateX(84px); }
 :host([on="false"]) .wipe .knob { transform: none; }
 .track-on { transition: opacity 200ms; }
@@ -466,15 +467,19 @@ svg * { vector-effect: non-scaling-stroke; }
 :host([on="false"]) .tv .knob { transform: rotate(-45deg); }
 :host([on="false"]) .lamp { opacity: 0; }
 /* Blinds */
-.slat { transform-box: fill-box; transform-origin: center; transition: transform 320ms cubic-bezier(0.5, 0, 0.3, 1); transform: scaleY(0.22); }
-:host([on="false"]) .slat { transform: scaleY(0.74); }
+.slat { transform-box: fill-box; transform-origin: center; transition: transform 320ms cubic-bezier(0.5, 0, 0.3, 1); transform: scaleY(0.36); }
+:host([on="false"]) .slat { transform: scaleY(0.96); }
+.slats { fill: var(--blade); }
+.velvet { fill: var(--blade); }
+.velvet-fold { stroke: var(--blade-line); stroke-width: 1; }
 /* Curtains */
 .left, .right { transform-box: fill-box; transition: transform 520ms cubic-bezier(0.5, 1.2, 0.5, 1); transform: scaleX(0.28); }
 .left { transform-origin: left; } .right { transform-origin: right; }
-:host([on="false"]) .left, :host([on="false"]) .right { transform: scaleX(0.955); }
+:host([on="false"]) .left, :host([on="false"]) .right { transform: scaleX(0.985); }
 /* Sky in the little windows */
 .sinkb { --sink: 190px; } .sinkc { --sink: 180px; }
 .sky-night { fill: #0b0b0b; }
+.sun { stroke: currentColor; stroke-width: 1; }
 .sky-day { transition: opacity 1200ms ease-in-out; }
 :host([on="false"]) .sky-day { opacity: 0; }
 .stars { opacity: 0; fill: #f4f4f1; transition: opacity 900ms ease-in 400ms; }
@@ -486,7 +491,7 @@ svg * { vector-effect: non-scaling-stroke; }
 @media (prefers-reduced-motion: reduce) { .celestial, .sky-day, .stars, .aperture, .knob, .slat, .left, .right { transition: none; } }
 </style>
 <div class="d">
-  <svg class="iris" viewBox="-110 -110 220 220" aria-hidden="true">
+  <svg class="iris" viewBox="-120 -120 240 240" aria-hidden="true">
     <defs>
       <mask id="m-iris"><circle r="64" fill="#fff"/><polygon class="aperture spin" fill="#000" points="44.0,0.0 22.0,38.1 -22.0,38.1 -44.0,0.0 -22.0,-38.1 22.0,-38.1"/></mask>
       <clipPath id="c-iris"><circle r="64"/></clipPath>
@@ -501,16 +506,16 @@ svg * { vector-effect: non-scaling-stroke; }
     </g>
     <circle class="ink" r="64"/>
   </svg>
-  <svg class="wipe" viewBox="0 0 260 150" aria-hidden="true">
-    <rect class="ink paper" x="4" y="4" width="252" height="142" rx="16"/>
-    <circle class="ink thin" cx="24" cy="75" r="4"/><circle class="ink thin" cx="236" cy="75" r="4"/>
+  <svg class="wipe" viewBox="-120 -120 240 240" aria-hidden="true"><g transform="scale(0.94) translate(-130 -75)">
+    <rect class="ink paper" x="4" y="-14" width="252" height="178" rx="18"/>
+    <circle class="ink thin" cx="130" cy="6" r="4"/><circle class="ink thin" cx="130" cy="144" r="4"/>
     <text x="70" y="32" font-size="11" font-weight="600" letter-spacing="1" text-anchor="middle" class="lbl">OFF</text>
     <text x="190" y="32" font-size="11" font-weight="600" letter-spacing="1" text-anchor="middle" class="lbl">ON</text>
     <rect class="neon track-on" x="45" y="46" width="170" height="60" rx="30"/>
     <rect class="ink" x="45" y="46" width="170" height="60" rx="30"/>
-    <g class="knob"><rect class="ink paper" x="50" y="51" width="76" height="50" rx="25"/><path class="ink thin" d="M80 64v24M88 64v24M96 64v24"/></g>
-  </svg>
-  <svg class="tv" viewBox="-130 -130 260 260" aria-hidden="true">
+    <g class="knob"><rect class="ink knob-cap" x="50" y="51" width="76" height="50" rx="25"/><path class="ink thin knob-line" d="M80 64v24M88 64v24M96 64v24"/></g>
+  </g></svg>
+  <svg class="tv" viewBox="-120 -120 240 240" aria-hidden="true"><g transform="scale(0.88)">
     <circle class="ink" r="118"/>
     <text x="-72" y="-70" font-size="12" font-weight="600" letter-spacing="1" text-anchor="middle" class="lbl">OFF</text>
     <text x="72" y="-70" font-size="12" font-weight="600" letter-spacing="1" text-anchor="middle" class="lbl">ON</text>
@@ -518,18 +523,20 @@ svg * { vector-effect: non-scaling-stroke; }
     <circle class="ink thin" cx="0" cy="100" r="6"/>
     <circle class="neon lamp" cx="0" cy="100" r="6"/>
     <g class="knob spin">
-      <circle class="ink paper" r="84"/>
+      <circle class="paper" r="84"/>
+      <circle class="neon lamp" r="84"/>
+      <circle class="ink" r="84"/>
       <circle class="ink thin" r="76" stroke-dasharray="2 5"/>
-      <circle class="ink" r="62"/>
-      <line class="ink" x1="0" y1="-58" x2="0" y2="-26" stroke-width="5"/>
-      <circle class="ink thin" r="10"/>
+      <circle class="ink knob-cap" r="62"/>
+      <line class="ink knob-line" x1="0" y1="-54" x2="0" y2="-26" stroke-width="4"/>
+      <circle class="ink thin knob-line" r="10"/>
     </g>
-  </svg>
-  <svg class="blinds" viewBox="0 0 200 260" aria-hidden="true">
+  </g></svg>
+  <svg class="blinds" viewBox="-120 -120 240 240" aria-hidden="true"><g transform="scale(0.9) translate(-100 -130)">
     <rect class="ink paper" x="14" y="14" width="172" height="232" rx="4"/>
     <defs>
       <clipPath id="sky-blinds"><rect x="24" y="24" width="152" height="212"/></clipPath>
-      <linearGradient id="day-blinds" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eeffb8"/><stop offset="1" stop-color="#fbfdf4"/></linearGradient>
+      <linearGradient id="day-blinds" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2ff66"/><stop offset="1" stop-color="#f4ffcc"/></linearGradient>
     </defs>
     <g clip-path="url(#sky-blinds)" class="sinkb">
       <rect class="sky-night" x="24" y="24" width="152" height="212"/>
@@ -539,16 +546,16 @@ svg * { vector-effect: non-scaling-stroke; }
       <path class="moon celestial" d="M76.5 57.0a13 13 0 1 0 8.5 22.8a10.4 10.4 0 1 1 -8.5 -22.8z"/>
     </g>
     <rect class="ink thin" x="24" y="24" width="152" height="212"/>
-    <g class="ink thin paper"><rect class="slat" x="26" y="38" width="148" height="17"/><rect class="slat" x="26" y="56.6" width="148" height="17"/><rect class="slat" x="26" y="75.2" width="148" height="17"/><rect class="slat" x="26" y="93.8" width="148" height="17"/><rect class="slat" x="26" y="112.4" width="148" height="17"/><rect class="slat" x="26" y="131" width="148" height="17"/><rect class="slat" x="26" y="149.6" width="148" height="17"/><rect class="slat" x="26" y="168.2" width="148" height="17"/><rect class="slat" x="26" y="186.8" width="148" height="17"/><rect class="slat" x="26" y="205.4" width="148" height="17"/><rect class="slat" x="26" y="219" width="148" height="17"/></g>
-    <rect class="ink paper" x="18" y="22" width="164" height="12" rx="2"/>
+    <g class="slats"><rect class="slat" x="26" y="38" width="148" height="23"/><rect class="slat" x="26" y="62.75" width="148" height="23"/><rect class="slat" x="26" y="87.5" width="148" height="23"/><rect class="slat" x="26" y="112.25" width="148" height="23"/><rect class="slat" x="26" y="137" width="148" height="23"/><rect class="slat" x="26" y="161.75" width="148" height="23"/><rect class="slat" x="26" y="186.5" width="148" height="23"/><rect class="slat" x="26" y="211.25" width="148" height="23"/></g>
+    <rect class="ink knob-cap" x="18" y="22" width="164" height="12" rx="2"/>
     <path class="ink thin" d="M166 34v162"/>
-    <rect class="ink paper" x="161" y="194" width="10" height="26" rx="5"/>
-  </svg>
-  <svg class="curtain" viewBox="0 0 220 260" aria-hidden="true">
+    <rect class="neon" x="160" y="192" width="12" height="28" rx="6"/><rect class="ink" x="160" y="192" width="12" height="28" rx="6"/>
+  </g></svg>
+  <svg class="curtain" viewBox="-120 -120 240 240" aria-hidden="true"><g transform="scale(0.88) translate(-110 -131.5)">
     <defs>
-      <pattern id="p-folds" width="12" height="10" patternUnits="userSpaceOnUse"><rect width="12" height="10" class="paperfill"/><path d="M6 0v10" class="foldline"/></pattern>
+      <pattern id="p-folds" width="16" height="10" patternUnits="userSpaceOnUse"><rect width="16" height="10" class="velvet"/><path d="M8 0v10" class="velvet-fold"/></pattern>
       <clipPath id="sky-curtain"><rect x="42" y="38" width="136" height="192"/></clipPath>
-      <linearGradient id="day-curtain" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eeffb8"/><stop offset="1" stop-color="#fbfdf4"/></linearGradient>
+      <linearGradient id="day-curtain" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2ff66"/><stop offset="1" stop-color="#f4ffcc"/></linearGradient>
     </defs>
     <g clip-path="url(#sky-curtain)" class="sinkc">
       <rect class="sky-night" x="42" y="38" width="136" height="192"/>
@@ -563,8 +570,8 @@ svg * { vector-effect: non-scaling-stroke; }
     <rect class="right" x="108" y="26" width="96" height="220" fill="url(#p-folds)" stroke-width="1.75"/>
     <path class="ink" d="M8 22h204"/>
     <circle class="ink paper" cx="8" cy="22" r="5"/><circle class="ink paper" cx="212" cy="22" r="5"/>
-    <g class="rope"><path class="ink thin" d="M204 24v170"/><path class="neon" d="M204 192c-8 0-11 8-11 16 0 9 5 18 11 18s11-9 11-18c0-8-3-16-11-16z"/><path class="ink thin" d="M204 192c-8 0-11 8-11 16 0 9 5 18 11 18s11-9 11-18c0-8-3-16-11-16z"/></g>
-  </svg>
+    <g class="rope"><path class="ink thin" d="M204 24v170"/><path class="neon" d="M204 192c-8 0-11 8-11 16 0 9 5 18 11 18s11-9 11-18c0-8-3-16-11-16z"/><path class="ink" d="M204 192c-8 0-11 8-11 16 0 9 5 18 11 18s11-9 11-18c0-8-3-16-11-16z"/></g>
+  </g></svg>
 </div>
 </template>
 <template id="c-download" data-props='{"label":"Download for Mac","layout":"stack|row|center"}'>
